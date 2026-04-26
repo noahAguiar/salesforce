@@ -7,6 +7,9 @@ public with sharing class D4signRequest {
     }
     
     
+
+    // ENPOINTS COFRES:
+
     public static void getAllSafes() {
         DigitalSignature__mdt d4signSettings = getD4signSettings();
        
@@ -50,4 +53,130 @@ public with sharing class D4signRequest {
             
         }
     }
+
+    public static void getAllFoldersFromSafe(){
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        // GET /folders/{UUID-SAFE}/find
+        String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/find?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('GET');
+        req.setHeader('Content-Type', 'application/json');
+
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+            
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+            
+        }
+    }
+
+    public static void postFolderToSafe(String folderName,  String folderRootId){
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        // POST /folders/{UUID-SAFE}/create
+        String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/create?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        
+        String body = '';
+
+        // Corpo da requisição
+        if (folderRootId == null) {
+            body = '{"folder_name": "' + folderName + '"}';
+        } else {
+            body = '{"folder_name": "' + folderName + '", "folder_root": "' + folderRootId + '"}';
+        }
+        req.setBody(body);
+
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+            
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+            
+        }
+    }
+
+    public static void postBatches(List<String> documentIds) {
+
+        // EXEMPLO:
+            // curl --request POST \
+            //     --url 'https://sandbox.d4sign.com.br/api/v1/batches?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+            //     --header 'accept: application/json' \
+            //     --header 'content-type: application/json' \
+            //     --data '
+            // {
+            // "keys": [
+            //     "uuid_document.Id",
+            //     "uuid_document2.Id",
+            //     "uuid_document3.Id"
+            // ]
+            // }'
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        // POST /batches/
+        String url = d4signSettings.host__c + 'batches?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        String body = '{"keys": [';
+        for (Integer i = 0; i < documentIds.size(); i++) {
+            body += '"' + documentIds[i] + '"';
+            if (i < documentIds.size() - 1) {
+                body += ',';
+            }
+        }
+        body += ']}';
+        req.setBody(body);
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
+
+
+    public static void getAccountBalance() {
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        // GET /account/balance
+        // EXEMPLO:
+        // curl --request GET \
+        // --url 'https://sandbox.d4sign.com.br/api/v1/account/balance?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        // --header 'accept: application/json'
+        
+        String url = d4signSettings.host__c + 'account/balance?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('GET');
+        req.setHeader('Content-Type', 'application/json');
+
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+            
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+            
+        }
+    }
+
+
+    // ENDPOINTS DOCUMENTOS:
+
+
 }
