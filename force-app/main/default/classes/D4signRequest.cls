@@ -177,6 +177,71 @@ public with sharing class D4signRequest {
 
 
     // ENDPOINTS DOCUMENTOS:
+    public static void getAllDocuments(){
+        // GET https://sandbox.d4sign.com.br/api/v1/documents
+        //EXEMPLO:
+        //     curl --request GET \
+        //  --url 'https://sandbox.d4sign.com.br/api/v1/documents?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //  --header 'accept: application/json'
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('GET');
+        req.setHeader('Content-Type', 'application/json');
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
+
+    public static void getDocument(){
+        // GET https://sandbox.d4sign.com.br/api/v1/documents/{uuid-document}
+        //EXEMPLO:
+        // curl --request GET 
+        // --url 'https://sandbox.d4sign.com.br/api/v1/documents/uuid_document?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        // --header 'accept: application/json'
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('GET');
+        req.setHeader('Content-Type', 'application/json');
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
+
+    public static void getAllDocumentsByStage(String id_fase) {
+        // GET https://sandbox.d4sign.com.br/api/v1/documents/{id-fase}/status
+        //EXEMPLO:
+        //     curl --request GET \
+        //  --url 'https://sandbox.d4sign.com.br/api/v1/documents/id_fase/status?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //  --header 'accept: application/json'
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + id_fase + '/status?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('GET');
+        req.setHeader('Content-Type', 'application/json');
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
 
 
 }
