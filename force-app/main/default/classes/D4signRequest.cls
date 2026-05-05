@@ -603,7 +603,70 @@ public with sharing class D4signRequest {
     }
 
 
-    
+    public static void editSigner(String documentId, String signerId, String emailBefore, String emailAfter){
+        // EXEMPLO:
+        //     curl --request POST \
+        //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/changeemail?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //     --header 'accept: application/json' \
+        //     --header 'content-type: application/json' \
+        //     --data '
+        // {
+        // "email-before": "emailBefore",
+        // "email-after": "emailAfter",
+        // "key-signer": "signerId"
+        // }
+        // '
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/changeemail?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        String body = '{"email-before": "' + emailBefore + '", "email-after": "' + emailAfter + '", "key-signer": "' + signerId + '"}';
+        req.setBody(body);
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
+
+    public static void editSMSNumber(String documentId, String signerId, String email, String sms_number){
+        // EXEMPLO:
+        //     curl --request POST \
+        //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/changesmsnumber?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //     --header 'accept: application/json' \
+        //     --header 'content-type: application/json' \
+        //     --data '
+        // {
+        // "email": "email",
+        // "sms-number": "sms_number",
+        // "key-signer": "signerId"
+        // }
+        // '
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/changesmsnumber?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        String body = '{"email": "' + email + '", "sms-number": "' + sms_number + '", "key-signer": "' + signerId + '"}';
+        req.setBody(body);
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
+
+
+
 
 }
 
