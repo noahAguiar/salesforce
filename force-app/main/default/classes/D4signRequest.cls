@@ -2,7 +2,7 @@ public with sharing class D4signRequest {
     
     // metodo privado que vai retornar o metadata do D4sign para ser usado nos outros metodos
     private static DigitalSignature__mdt getD4signSettings() {
-        DigitalSignature__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c FROM DigitalSignature__mdt WHERE DeveloperName = 'D4sign' LIMIT 1];
+        DigitalSignature__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c, webhook__c FROM DigitalSignature__mdt WHERE DeveloperName = 'D4sign' LIMIT 1];
         return d4signSettings;
     }
     
@@ -788,6 +788,56 @@ public with sharing class D4signRequest {
 
 
     
+    
+    
+    // ENDPOINTS WEBHOOKS:
+
+    public static void listWebhooks(String documentId){
+        // EXEMPLO:
+            // curl --request GET \
+            // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/webhooks?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+            // --header 'accept: application/json'
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('GET');
+        req.setHeader('Accept', 'application/json');
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
+
+    public static void createWebhook(String documentId){
+        // EXEMPLO:
+        // curl --request POST \
+        // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/webhooks?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        // --header 'accept: application/json' \
+        // --header 'content-type: application/json' \
+        // --data '{"url":"webhook"}'
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        String body = '{"url": "' + d4signSettings.webhook__c + '"}';
+        req.setBody(body);
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
+
 
 
 }
