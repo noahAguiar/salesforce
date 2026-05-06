@@ -665,7 +665,129 @@ public with sharing class D4signRequest {
         }
     }
 
+    public static void changePasswordSigner( String documentId, String email, String password, String signerId){
+        // EXEMPLO:
+        //     curl --request POST \
+        //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/changepasswordcode?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //     --header 'accept: application/json' \
+        //     --header 'content-type: application/json' \
+        //     --data '
+        // {
+        // "email": "email",
+        // "password-code": "password",
+        // "key-signer": "signerId"
+        // }
+        // '
 
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/changepasswordcode?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        String body = '{"email": "' + email + '", "password-code": "' + password + '", "key-signer": "' + signerId + '"}';
+        req.setBody(body);
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+
+    }
+
+
+    public static void deleteSigner(String documentId, String email, String signerId){
+        // EXEMPLO:
+        //     curl --request POST \
+        //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/removeemaillist?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //     --header 'accept: application/json' \
+        //     --header 'content-type: application/json' \
+        //     --data '
+        // {
+        // "email-signer": "email",
+        // "key-signer": "signerId"
+        // }
+        // '
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/removeemaillist?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        String body = '{"email-signer": "' + email + '", "key-signer": "' + signerId + '"}';
+        req.setBody(body);
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+
+    }
+
+
+    public static void signerInformation(String documentId, String signerId, String email, String name, String documentation, String birthday){
+        // EXEMPLO:
+        //     curl --request POST \
+        //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/addinfo?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //     --header 'accept: application/json' \
+        //     --header 'content-type: application/json' \
+        //     --data '
+        // {
+        // "key_signer": "signerId",
+        // "email": "email",
+        // "display_name": "name",
+        // "documentation": "documentation",
+        // "birthday": "birthday"
+        // }
+        // '
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/addinfo?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        String body = '{"key_signer": "' + signerId + '", "email": "' + email + '", "display_name": "' + name + '", "documentation": "' + documentation + '", "birthday": "' + birthday + '"}';
+        req.setBody(body);
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+
+    }
+
+
+    public static void getSignatureLink(String documentId, String id_linkAssinatura){
+        // EXEMPLO:
+            // curl --request GET \
+            // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/signaturelink/id_linkAssinatura?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+            // --header 'accept: application/json'
+        
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/signaturelink/' + id_linkAssinatura + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('GET');
+        req.setHeader('Accept', 'application/json');
+        Http http = new Http();
+        HTTPResponse res = http.send(req);
+        if (res.getStatusCode() == 200) {
+            System.debug('Response: ' + res.getBody());
+        } else {
+            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+        }
+    }
+
+
+    
 
 
 }
