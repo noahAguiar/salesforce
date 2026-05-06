@@ -1,4 +1,12 @@
 public with sharing class D4signRequest {
+
+    // PASSO A PASSO:
+        // Realizar o upload do documento
+        // Cadastrar o webhook(POSTBack) //OPCIONAL
+        // Cadastrar os signatários
+        // Enviar o documento para assinatura
+
+
     
     // metodo privado que vai retornar o metadata do D4sign para ser usado nos outros metodos
     private static DigitalSignature__mdt getD4signSettings() {
@@ -9,7 +17,6 @@ public with sharing class D4signRequest {
     
 
     // ENPOINTS COFRES:
-
     public static void getAllSafes() {
         DigitalSignature__mdt d4signSettings = getD4signSettings();
        
@@ -108,7 +115,6 @@ public with sharing class D4signRequest {
         }
     }
 
-
     public static void patchFolderToSafe(String folderId, String newFolderName){
         DigitalSignature__mdt d4signSettings = getD4signSettings();
         // PATCH https://sandbox.d4sign.com.br/api/v1/folders/{uuid-safe}/rename
@@ -139,7 +145,6 @@ public with sharing class D4signRequest {
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
-
     }
 
     public static void postBatches(List<String> documentIds) {
@@ -181,7 +186,6 @@ public with sharing class D4signRequest {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
-
 
     public static void getAccountBalance() {
         DigitalSignature__mdt d4signSettings = getD4signSettings();
@@ -277,7 +281,6 @@ public with sharing class D4signRequest {
         }
     }
 
-
     public static void postDocument(String file, String folderId){
         // EXEMPLO:
         //       curl --request POST \
@@ -308,7 +311,6 @@ public with sharing class D4signRequest {
         }
     }
 
-
     public static void postChildDocument(String documentId, String file){
         //EXEMPLO:
         //     curl --request POST \
@@ -338,18 +340,17 @@ public with sharing class D4signRequest {
         }
     }
 
-
     public static void viewDocument(String documentId){
         // EXEMPLO:
-    //     curl --request POST \
-    //     --url 'https://sandbox.d4sign.com.br/api/v1/documentId/generate-document-view?tokenAPI=tokenAPI&cryptKey=cryptKey' \
-    //     --header 'accept: application/json' \
-    //     --header 'content-type: application/json' \
-    //     --data '
-    // {
-    // "with_attachments": true
-    // }
-    // '
+        //     curl --request POST \
+        //     --url 'https://sandbox.d4sign.com.br/api/v1/documentId/generate-document-view?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //     --header 'accept: application/json' \
+        //     --header 'content-type: application/json' \
+        //     --data '
+        // {
+        // "with_attachments": true
+        // }
+        // '
 
 
         DigitalSignature__mdt d4signSettings = getD4signSettings();
@@ -368,7 +369,6 @@ public with sharing class D4signRequest {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
-
 
     public static void sendDocumentForSignature(String documentId, String message, String sign_limit_date){
         // EXEMPLO:
@@ -400,9 +400,7 @@ public with sharing class D4signRequest {
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
-
     }
-
 
     public static void cancelDocument(String documentId, String motivoCancelamento){
         //EXEMPLO:
@@ -432,7 +430,6 @@ public with sharing class D4signRequest {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
-
 
     public static void resendLinkDocument(String documentId, String email_whatsapp, String signerId){
         // EXEMPLO:
@@ -468,7 +465,6 @@ public with sharing class D4signRequest {
 
 
     // ENDPOINTS SIGNATÁRIOS:
-
     public static void listSigners(String documentId){
         //EXEMPLO:
             // curl --request GET \
@@ -490,7 +486,7 @@ public with sharing class D4signRequest {
         }
     }
 
-    public static void listGroupsFromSafe (){
+    public static void listGroupsFromSafe(){
         // EXEMPLO:
         // curl --request GET \
         // --url 'https://sandbox.d4sign.com.br/api/v1/groups/uuid_safe__c?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -512,7 +508,6 @@ public with sharing class D4signRequest {
         }
     }
 
-
     public static void detailGroup(String groupId){
         // EXEMPLO:
         // curl --request GET \
@@ -533,7 +528,6 @@ public with sharing class D4signRequest {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
-
 
     public static void postSigners(String documentId, String groupId, List<Map<String, String>> signers) {
 
@@ -601,7 +595,6 @@ public with sharing class D4signRequest {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
-
 
     public static void editSigner(String documentId, String signerId, String emailBefore, String emailAfter){
         // EXEMPLO:
@@ -694,9 +687,7 @@ public with sharing class D4signRequest {
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
-
     }
-
 
     public static void deleteSigner(String documentId, String email, String signerId){
         // EXEMPLO:
@@ -726,9 +717,7 @@ public with sharing class D4signRequest {
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
-
     }
-
 
     public static void signerInformation(String documentId, String signerId, String email, String name, String documentation, String birthday){
         // EXEMPLO:
@@ -761,9 +750,7 @@ public with sharing class D4signRequest {
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
-
     }
-
 
     public static void getSignatureLink(String documentId, String id_linkAssinatura){
         // EXEMPLO:
@@ -791,7 +778,6 @@ public with sharing class D4signRequest {
     
     
     // ENDPOINTS WEBHOOKS:
-
     public static void listWebhooks(String documentId){
         // EXEMPLO:
             // curl --request GET \
