@@ -243,7 +243,7 @@ public with sharing class D4signRequest {
         //     --data '
         // {
         // "base64_binary_file": "base64",
-        // "mime_type": "mime_type",
+        // "mime_type": "mime_type", --> EXEMPLO: application/pdf
         // "name": "name",
         // "uuid_folder": "folderId"
         // }
@@ -262,7 +262,7 @@ public with sharing class D4signRequest {
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
             // EXEMPLO DE RESPONSE:
-            // {"message":"success","uuid":"42facacb-3f9a-45f5-95a8-bf86afc2f45b"}
+            // {"message":"success","uuid":"409509d4-94da-4de3-b969-68a345c4ac7d"}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -411,7 +411,7 @@ public with sharing class D4signRequest {
         }
     }
 
-    public static void sendDocumentForSignature(String documentId, String message, String sign_limit_date){ // ------------------------------- PAREI AQUI
+    public static void sendDocumentForSignature(String documentId, String message, String sign_limit_date){ // ------------------------------- PARA MANDAR PRECISA CRIAR SIGNATÁRIO PRIMEIRO, CASO CONTRÁRIO VAI DAR ERRO DE  "mensagem_pt": "Documento sem signatários."
         // EXEMPLO:
         //     curl --request POST \
         //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/sendtosigner?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -422,7 +422,7 @@ public with sharing class D4signRequest {
         // "skip_email": "0",
         // "workflow": "1",
         // "message": "message",
-        // "sign_limit_date": "sign_limit_date"
+        // "sign_limit_date": "sign_limit_date" ----> DD-MM-YYYY
         // }
         // '
 
@@ -438,6 +438,8 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"message":"File sent to successfully signing","mensagem_pt":"Documento enviado para assinatura."}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -468,13 +470,16 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // [{"uuidDoc":"42facacb-3f9a-45f5-95a8-bf86afc2f45b","nameDoc":"documentoTeste","type":"application\/pdf","size":"573","pages":null,"uuidSafe":"f8f48a97-f161-4188-b795-d2f082815218","safeName":"Salesforce","statusId":6,"statusName":"Cancelado","statusComment":"Teste de cancelamento","whoCanceled":null
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
 
-    public static void resendLinkDocument(String documentId, String email_whatsapp, String signerId){
+    public static void resendLinkDocument(String documentId, String email_whatsapp, String signerId){ // ------------------------------- PARA MANDAR PRECISA EXISTIR O SIGNATÁRIO, CASO CONTRÁRIO VAI DAR ERRO DE  "mensagem_pt": "Documento sem signatários."
+        // O email ou whatsapp precisa ser o mesmo do signatário cadastrado, caso contrário vai dar erro de "message": "Invalid key signer"
         // EXEMPLO:
         //     curl --request POST \
         //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/resend?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -499,6 +504,8 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"message":"Message sent"}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -525,13 +532,15 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // [{"uuidDoc":"409509d4-94da-4de3-b969-68a345c4ac7d","nameDoc":"teste documento","type":"application\/pdf","size":"578","pages":null,"uuidSafe":"f8f48a97-f161-4188-b795-d2f082815218","safeName":"Salesforce","statusId":"3","statusName":"Aguardando Assinaturas","statusComment":null,"whoCanceled":null,"list":[{"key_signer":"MjQzNTg1","user_name":null,"user_document":null,"email":"1@grupo.d4sign.com.br","signed":"0","type":"1","nomenclatura":"Assinar","foreign":"0","certificadoicpbr":"0","assinatura_presencial":"0","embed_methodauth":"email","embed_smsnumber":null,"email_sent":"1","email_sent_status":null,"email_sent_message":null,"date":"2026-05-07 11:28:02","upload_allowed":"0","docauth":"0","docauthandselfie":"0","password_code":null,"auth_pix":"0","date_trigger":"2026-05-07 11:31:47"}]}]
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
 
-    public static void listGroupsFromSafe(){
+    public static void listGroupsFromSafe(){ // Grupo precisa ser criado dentro da plataforma D4Sign, não é possível criar via API, e o uuid_safe do grupo precisa ser o mesmo do safe onde o documento está para conseguir vincular os signatários ao grupo
         // EXEMPLO:
         // curl --request GET \
         // --url 'https://sandbox.d4sign.com.br/api/v1/groups/uuid_safe__c?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -548,6 +557,8 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // [{"uuid_grupo":"8a0e2857-d43d-4249-af39-747a6b6b7750","nome":"Representantes legais"}]
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -570,13 +581,15 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"name_group":"Representantes legais","group_details":[{"uuid_conta":"17e74d7a-45d5-44b1-ae09-6f34a05cafb3","uuid_grupo":"8a0e2857-d43d-4249-af39-747a6b6b7750","email":"omegazworld@icloud.com","tipo_assinatura":"5","certificado_digital":"0","doc_auth":"0","assinatura_presencial":"0","estrangeiro":"0","removido":"0","dt_cadastro":"2026-05-07 12:40:00","desativar_remocao":"0","signatario_editavel":"0","doc_authselfie":"0","sequencia":"1","upload_permitido":"0","upload_obs":null,"clausula_destaque":"0","videoselfie":"0","tokensms":"0","tokenwhats":"0","senha":null,"nome_tipo_assinatura":"Assinar como testemunha"},{"uuid_conta":"17e74d7a-45d5-44b1-ae09-6f34a05cafb3","uuid_grupo":"8a0e2857-d43d-4249-af39-747a6b6b7750","email":"noah.aguiar@icloud.com","tipo_assinatura":"5","certificado_digital":"0","doc_auth":"0","assinatura_presencial":"0","estrangeiro":"0","removido":"0","dt_cadastro":"2026-05-07 12:40:16","desativar_remocao":"0","signatario_editavel":"0","doc_authselfie":"0","sequencia":"2","upload_permitido":"0","upload_obs":null,"clausula_destaque":"0","videoselfie":"0","tokensms":"0","tokenwhats":"0","senha":null,"nome_tipo_assinatura":"Assinar como testemunha"},{"uuid_conta":"17e74d7a-45d5-44b1-ae09-6f34a05cafb3","uuid_grupo":"8a0e2857-d43d-4249-af39-747a6b6b7750","email":"noah.aguiar@usp.br","tipo_assinatura":"4","certificado_digital":"0","doc_auth":"0","assinatura_presencial":"0","estrangeiro":"0","removido":"0","dt_cadastro":"2026-05-07 12:40:26","desativar_remocao":"0","signatario_editavel":"0","doc_authselfie":"0","sequencia":"3","upload_permitido":"0","upload_obs":null,"clausula_destaque":"0","videoselfie":"0","tokensms":"0","tokenwhats":"0","senha":null,"nome_tipo_assinatura":"Assinar como parte"}]}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
 
-    public static void postSigners(String documentId, String groupId, List<Map<String, String>> signers) {
+    public static void postSigners(String documentId, String groupId, List<Map<String, String>> signers) { // Group só pode ser preenchido em uma fase específica do processo
 
         DigitalSignature__mdt d4signSettings = getD4signSettings();
 
@@ -609,7 +622,7 @@ public with sharing class D4signRequest {
             signerJson.put('upload_allow', signer.get('upload_allow'));
             signerJson.put('upload_obs', signer.get('upload_obs'));
             signerJson.put('whatsapp_number', signer.get('whatsapp_number'));
-            signerJson.put('uuid_grupo', groupId);
+            //signerJson.put('uuid_grupo', groupId); // Não é um atributo de signatário, é um Id de grupo de quais os signatários fazem parte
             signerJson.put('certificadoicpbr_tipo', signer.get('certificadoicpbr_tipo'));
             signerJson.put('certificadoicpbr_cpf', signer.get('certificadoicpbr_cpf'));
             signerJson.put('certificadoicpbr_cnpj', signer.get('certificadoicpbr_cnpj'));
@@ -638,6 +651,8 @@ public with sharing class D4signRequest {
         HttpResponse res = http.send(req);
 
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"message":[{"key_signer":"MjQzNjI5","email":"omegazworld@icloud.com","act":"1","foreign":"0","certificadoicpbr":0,"assinatura_presencial":0,"doc_auth":"0","embed_methodauth":"email","embed_smsnumber":"+","upload_allow":"0","upload_obs":"","docauthandselfie":0,"skipemail":0,"whatsapp":0,"password_code":"","auth_pix":0,"videoselfie":"0","status":"created","success":"1"}]}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -670,6 +685,8 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"message":"E-mail changed","mensagem_pt":"E-mail alterado."}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -697,11 +714,13 @@ public with sharing class D4signRequest {
         req.setMethod('POST');
         req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
-        String body = '{"email": "' + email + '", "sms-number": "' + sms_number + '", "key-signer": "' + signerId + '"}';
+        String body = '{"email": "' + email + '", "sms-number": "' + sms_number + '", "key-signer": "' + signerId + '"}'; // sms number sem caracteres especiais e sem DDI
         req.setBody(body);
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"message":"SMS number changed","mensagem_pt":"N\u00famero alterado."}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -729,11 +748,13 @@ public with sharing class D4signRequest {
         req.setMethod('POST');
         req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
-        String body = '{"email": "' + email + '", "password-code": "' + password + '", "key-signer": "' + signerId + '"}';
+        String body = '{"email": "' + email + '", "password-code": "' + password + '", "key-signer": "' + signerId + '"}'; //password deve ser apenas numerica
         req.setBody(body);
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"message":"Password code changed","mensagem_pt":"C\u00f3digo alterado."}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -765,13 +786,15 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"message":"E-mail has removed","mensagem_pt":"Signat\u00e1rio removido."}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
 
-    public static void signerInformation(String documentId, String signerId, String email, String name, String documentation, String birthday){
+    public static void changeSignerInformation(String documentId, String signerId, String email, String name, String documentation, String birthday){
         // EXEMPLO:
         //     curl --request POST \
         //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/addinfo?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -782,8 +805,8 @@ public with sharing class D4signRequest {
         // "key_signer": "signerId",
         // "email": "email",
         // "display_name": "name",
-        // "documentation": "documentation",
-        // "birthday": "birthday"
+        // "documentation": "documentation", --> sem caracteres especiais, apenas números
+        // "birthday": "birthday" --> DD-MM-YYYY
         // }
         // '
 
@@ -799,13 +822,15 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"uuid-doc":"409509d4-94da-4de3-b969-68a345c4ac7d","email":"1@grupo.d4sign.com.br","name":"Noah Teste","documentation":91338247387,"birthday":"30-08-2006","status":"added"}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
 
-    public static void getSignatureLink(String documentId, String id_linkAssinatura){
+    public static void getSignatureLink(String documentId, String id_linkAssinatura){ // não achei esse ID de link de assinatura
         // EXEMPLO:
             // curl --request GET \
             // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/signaturelink/id_linkAssinatura?tokenAPI=tokenAPI&cryptKey=cryptKey' \
