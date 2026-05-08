@@ -871,6 +871,8 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // [{"uuid":"409509d4-94da-4de3-b969-68a345c4ac7d","webhook_url":"https:\/\/my.salesforce-sites.com\/hook\/services\/apexrest\/d4sign\/hook\/catch\/v1"}]
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
@@ -897,6 +899,8 @@ public with sharing class D4signRequest {
         Http http = new Http();
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
+            // EXEMPLO DE RESPONSE:
+            // {"message":"Webhook successfully registered"}
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
