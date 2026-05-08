@@ -1,4 +1,4 @@
-@RestResource(urlMapping='/d4sign/hook/catch/v1/*')
+@RestResource(urlMapping='/api/d4sign/*')
 global class D4signWebhook {
     @HttpPost
     global static void handlePost() {
@@ -8,7 +8,7 @@ global class D4signWebhook {
         try {
             String secret = DigitalSignature__mdt.getInstance('D4sign').Secret__c;
             String requestBody = req.requestBody.toString();
-            String receivedSignature = req.headers.get('Content-Hmac');
+            String receivedSignature = req.headers.get('content-hmac');
             
             Blob key = Blob.valueOf(secret);
             Blob data = Blob.valueOf(requestBody);
@@ -29,7 +29,8 @@ global class D4signWebhook {
                 
             } else {
                 D4signHook__c wh = new D4signHook__c();
-                wh.Request_Body__c = 'ASSINATURA INVÁLIDA';
+                wh.Request_Body__c = requestBody + ' - ASSINATURA INVÁLIDA ' + '(Calculada: ' + calculatedSignature + ', Recebida: ' + receivedSignature + ')';
+                wh.Hash__c = receivedSignature;
                 insert wh;
 
                 System.debug('Assinatura inválida. Webhook rejeitado.');
