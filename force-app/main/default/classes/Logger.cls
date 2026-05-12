@@ -23,6 +23,11 @@ public with sharing class Logger {
         return this;
     }
 
+    public Logger setClass(String className) {
+        this.log.ApexClass__c = className;
+        return this;
+    }
+    
     public Logger setApexMethod(String apexMethod) {
         this.log.ApexMethod__c = apexMethod;
         return this;

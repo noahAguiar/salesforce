@@ -411,7 +411,7 @@ public with sharing class D4signRequest {
         }
     }
 
-    public static void sendDocumentForSignature(String documentId, String message, String sign_limit_date){ // ------------------------------- PARA MANDAR PRECISA CRIAR SIGNATÁRIO PRIMEIRO, CASO CONTRÁRIO VAI DAR ERRO DE  "mensagem_pt": "Documento sem signatários."
+    public static HTTPResponse sendDocumentForSignature(String documentId, String skip_email, String workflow, String message, String sign_limit_date){ // ------------------------------- PARA MANDAR PRECISA CRIAR SIGNATÁRIO PRIMEIRO, CASO CONTRÁRIO VAI DAR ERRO DE  "mensagem_pt": "Documento sem signatários."
         // EXEMPLO:
         //     curl --request POST \
         //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/sendtosigner?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -433,7 +433,7 @@ public with sharing class D4signRequest {
         req.setMethod('POST');
         req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
-        String body = '{"skip_email": "0", "workflow": "1", "message": "' + message + '", "sign_limit_date": "' + sign_limit_date + '"}';
+        String body = '{"skip_email":' + skip_email + ', "workflow": ' + workflow + ', "message": "' + message + '", "sign_limit_date": "' + sign_limit_date + '"}';
         req.setBody(body);
         Http http = new Http();
         HTTPResponse res = http.send(req);
@@ -441,8 +441,10 @@ public with sharing class D4signRequest {
             // EXEMPLO DE RESPONSE:
             // {"message":"File sent to successfully signing","mensagem_pt":"Documento enviado para assinatura."}
             System.debug('Response: ' + res.getBody());
+            return res;
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
+            return res;
         }
     }
 

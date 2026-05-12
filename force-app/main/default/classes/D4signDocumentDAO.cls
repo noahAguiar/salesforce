@@ -27,7 +27,8 @@ public with sharing class D4signDocumentDAO {
                         D4sign_Uuid_folder__c,
                         whatsapp__c,
                         D4signWorkFlow__c,
-                        EnviadoAssinatura__c
+                        EnviadoAssinatura__c,
+                        D4sign_BinaryFile__r.documentId__c
                 FROM D4signDocument__c 
                 WHERE Id = :D4signDocumentId
         ];
@@ -53,7 +54,8 @@ public with sharing class D4signDocumentDAO {
                         D4sign_Uuid_folder__c,
                         whatsapp__c,
                         D4signWorkFlow__c,
-                        EnviadoAssinatura__c
+                        EnviadoAssinatura__c,
+                        D4sign_BinaryFile__r.documentId__c
                 FROM D4signDocument__c 
                 WHERE Id IN :D4signDocumentIds
         ];
