@@ -234,7 +234,10 @@ public with sharing class D4signRequest {
 
 
     // ENDPOINTS DOCUMENTOS:
-    public static void postDocument(String base64, String mimeType, String name, String folderId){
+
+
+    // BINARYFILE
+    public static CalloutDTO postDocument(String base64, String mimeType, String name, String folderId){
         // EXEMPLO:
         //curl --request POST \
         //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/uuid_safe/uploadbinary?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -250,25 +253,54 @@ public with sharing class D4signRequest {
         // '
 
         DigitalSignature__mdt d4signSettings = getD4signSettings();
+
         String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '/uploadbinary?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '", "uuid_folder": "' + folderId + '"}';
+
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
         req.setMethod('POST');
         req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
-        String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '", "uuid_folder": "' + folderId + '"}';
         req.setBody(body);
-        Http http = new Http();
-        HTTPResponse res = http.send(req);
-        if (res.getStatusCode() == 200) {
-            // EXEMPLO DE RESPONSE:
+        // EXEMPLO DE RESPONSE:
             // {"message":"success","uuid":"409509d4-94da-4de3-b969-68a345c4ac7d"}
-            System.debug('Response: ' + res.getBody());
-        } else {
-            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
-        }
+        return send(req);
     }
 
+    // BINARYFILE
+    public static CalloutDTO postChildDocument(String documentId, String base64, String mimeType, String name){
+        //EXEMPLO:
+        //     curl --request POST \
+        //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/uploadslavebinary?tokenAPI=tokenAPI&cryptKey=cryptKey' \
+        //     --header 'accept: application/json' \
+        //     --header 'content-type: application/json' \
+        //     --data '
+        // {
+        // "base64_binary_file": "base64",
+        // "mime_type": "mimeType",
+        // "name": "name"
+        // }
+        // '
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/uploadslavebinary?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '"}';
+
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Accept', 'application/json');
+        req.setHeader('Content-Type', 'application/json');
+        req.setBody(body);
+        // EXEMPLO DE RESPONSE:
+            // {"message":"File created"}
+        return send(req);
+    }
+
+
+    // DOCUMENT
     public static void getAllDocuments(){
         // GET https://sandbox.d4sign.com.br/api/v1/documents
         //EXEMPLO:
@@ -294,6 +326,8 @@ public with sharing class D4signRequest {
         }
     }
 
+
+    // DOCUMENT
     public static void getDocument(String documentId){
         // GET https://sandbox.d4sign.com.br/api/v1/documents/{uuid-document}
         //EXEMPLO:
@@ -319,6 +353,8 @@ public with sharing class D4signRequest {
         }
     }
 
+
+    // DOCUMENT
     public static void getAllDocumentsByStage(String id_fase) {
         // GET https://sandbox.d4sign.com.br/api/v1/documents/{id-fase}/status
         //EXEMPLO:
@@ -344,40 +380,9 @@ public with sharing class D4signRequest {
         }
     }
 
-    public static void postChildDocument(String documentId, String base64, String mimeType, String name){
-        //EXEMPLO:
-        //     curl --request POST \
-        //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/uploadslavebinary?tokenAPI=tokenAPI&cryptKey=cryptKey' \
-        //     --header 'accept: application/json' \
-        //     --header 'content-type: application/json' \
-        //     --data '
-        // {
-        // "base64_binary_file": "base64",
-        // "mime_type": "mimeType",
-        // "name": "name"
-        // }
-        // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/uploadslavebinary?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
-        HttpRequest req = new HttpRequest();
-        req.setEndpoint(url);
-        req.setMethod('POST');
-        req.setHeader('Accept', 'application/json');
-        req.setHeader('Content-Type', 'application/json');
-        String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '"}';
-        req.setBody(body);
-        Http http = new Http();
-        HTTPResponse res = http.send(req);
-        if (res.getStatusCode() == 200) {
-            // EXEMPLO DE RESPONSE:
-            // {"message":"File created"}
-            System.debug('Response: ' + res.getBody());
-        } else {
-            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
-        }
-    }
 
+    // DOCUMENT
     public static void viewDocument(String documentId){
         // EXEMPLO:
         //     curl --request POST \
@@ -404,14 +409,15 @@ public with sharing class D4signRequest {
         HTTPResponse res = http.send(req);
         if (res.getStatusCode() == 200) {
             // EXEMPLO DE RESPONSE:
-            // {"doc_principal":"https:\/\/sandbox.d4sign.com.br\/email\/docoriginalshowV2\/Visualizar%20documento?url=aHR0cHM6Ly9jb250cmF0b2F6dWxtZWRpYWRldi5zMy5zYS1lYXN0LTEuYW1hem9uYXdzLmNvbS8xN2U3NGQ3YS00NWQ1LTQ0YjEtYWUwOS02ZjM0YTA1Y2FmYjMvNDJmYWNhY2ItM2Y5YS00NWY1LTk1YTgtYmY4NmFmYzJmNDViL29yaWdpbmFsLnBkZj94LWFtei1zZXJ2ZXItc2lkZS1lbmNyeXB0aW9uLWN1c3RvbWVyLWtleT1abUZoWldObFptSmpNR1UwTkROaU16bGhZakkzWm1Ga1lUSmlNalUyTnprJTNEJngtYW16LXNlcnZlci1zaWRlLWVuY3J5cHRpb24tY3VzdG9tZXIta2V5LU1ENT1
+                // {"doc_principal":"https:\/\/sandbox.d4sign.com.br\/email\/docoriginalshowV2\/Visualizar%20documento?url=aHR0cHM6Ly9jb250cmF0b2F6dWxtZWRpYWRldi5zMy5zYS1lYXN0LTEuYW1hem9uYXdzLmNvbS8xN2U3NGQ3YS00NWQ1LTQ0YjEtYWUwOS02ZjM0YTA1Y2FmYjMvNDJmYWNhY2ItM2Y5YS00NWY1LTk1YTgtYmY4NmFmYzJmNDViL29yaWdpbmFsLnBkZj94LWFtei1zZXJ2ZXItc2lkZS1lbmNyeXB0aW9uLWN1c3RvbWVyLWtlWT1abUZoWldObFptSmpNR1UwTkROaU16bGhZakkzWm1Ga1lUSmlNalUyTnprJTNEJngtYW16LXNlcnZlci1zaWRlLWVuY3J5cHRpb24tY3VzdG9tZXIta2V5LU1ENT1
             System.debug('Response: ' + res.getBody());
         } else {
             System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
         }
     }
 
-    public static HTTPResponse sendDocumentForSignature(String documentId, String skip_email, String workflow, String message, String sign_limit_date){ // ------------------------------- PARA MANDAR PRECISA CRIAR SIGNATÁRIO PRIMEIRO, CASO CONTRÁRIO VAI DAR ERRO DE  "mensagem_pt": "Documento sem signatários."
+    //DOCUMENT
+    public static CalloutDTO sendDocumentForSignature(String documentId, String skip_email, String workflow, String message, String sign_limit_date){ // ------------------------------- PARA MANDAR PRECISA CRIAR SIGNATÁRIO PRIMEIRO, CASO CONTRÁRIO VAI DAR ERRO DE  "mensagem_pt": "Documento sem signatários."
         // EXEMPLO:
         //     curl --request POST \
         //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/sendtosigner?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -427,28 +433,24 @@ public with sharing class D4signRequest {
         // '
 
         DigitalSignature__mdt d4signSettings = getD4signSettings();
+        
         String url = d4signSettings.host__c + 'documents/' + documentId + '/sendtosigner?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String body = '{"skip_email":' + skip_email + ', "workflow": ' + workflow + ', "message": "' + message + '", "sign_limit_date": "' + sign_limit_date + '"}';
+
+        
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
         req.setMethod('POST');
-        req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
-        String body = '{"skip_email":' + skip_email + ', "workflow": ' + workflow + ', "message": "' + message + '", "sign_limit_date": "' + sign_limit_date + '"}';
         req.setBody(body);
-        Http http = new Http();
-        HTTPResponse res = http.send(req);
-        if (res.getStatusCode() == 200) {
-            // EXEMPLO DE RESPONSE:
+        // EXEMPLO DE RESPONSE:
             // {"message":"File sent to successfully signing","mensagem_pt":"Documento enviado para assinatura."}
-            System.debug('Response: ' + res.getBody());
-            return res;
-        } else {
-            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
-            return res;
-        }
+        return send(req);
     }
 
-    public static void cancelDocument(String documentId, String motivoCancelamento){
+
+    //DOCUMENT
+    public static CalloutDTO cancelDocument(String documentId, String motivoCancelamento){
         //EXEMPLO:
         //     curl --request POST \
         //     --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/cancel?tokenAPI=tokenAPI&cryptKey=cryptKey' \
@@ -461,26 +463,24 @@ public with sharing class D4signRequest {
         // '
 
         DigitalSignature__mdt d4signSettings = getD4signSettings();
+        
         String url = d4signSettings.host__c + 'documents/' + documentId + '/cancel?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String body = '{"comment": "' + motivoCancelamento + '"}';
+
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
         req.setMethod('POST');
         req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
-        String body = '{"comment": "' + motivoCancelamento + '"}';
-        req.setBody(body);
-        Http http = new Http();
-        HTTPResponse res = http.send(req);
-        if (res.getStatusCode() == 200) {
-            // EXEMPLO DE RESPONSE:
+        // EXEMPLO DE RESPONSE:
             // [{"uuidDoc":"42facacb-3f9a-45f5-95a8-bf86afc2f45b","nameDoc":"documentoTeste","type":"application\/pdf","size":"573","pages":null,"uuidSafe":"f8f48a97-f161-4188-b795-d2f082815218","safeName":"Salesforce","statusId":6,"statusName":"Cancelado","statusComment":"Teste de cancelamento","whoCanceled":null
-            System.debug('Response: ' + res.getBody());
-        } else {
-            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
-        }
+        
+        return send(req);
     }
 
-    public static void resendLinkDocument(String documentId, String email_whatsapp, String signerId){ // ------------------------------- PARA MANDAR PRECISA EXISTIR O SIGNATÁRIO, CASO CONTRÁRIO VAI DAR ERRO DE  "mensagem_pt": "Documento sem signatários."
+    
+    // DOCUMENT
+    public static CalloutDTO resendLinkDocument(String documentId, String email_whatsapp, String signerId){ // ------------------------------- PARA MANDAR PRECISA EXISTIR O SIGNATÁRIO, CASO CONTRÁRIO VAI DAR ERRO DE  "mensagem_pt": "Documento sem signatários."
         // O email ou whatsapp precisa ser o mesmo do signatário cadastrado, caso contrário vai dar erro de "message": "Invalid key signer"
         // EXEMPLO:
         //     curl --request POST \
@@ -495,23 +495,19 @@ public with sharing class D4signRequest {
         // '
 
         DigitalSignature__mdt d4signSettings = getD4signSettings();
+
         String url = d4signSettings.host__c + 'documents/' + documentId + '/resend?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String body = '{"email": "' + email_whatsapp + '", "key_signer": "' + signerId + '"}';
+        
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
         req.setMethod('POST');
         req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
-        String body = '{"email": "' + email_whatsapp + '", "key_signer": "' + signerId + '"}';
         req.setBody(body);
-        Http http = new Http();
-        HTTPResponse res = http.send(req);
-        if (res.getStatusCode() == 200) {
-            // EXEMPLO DE RESPONSE:
+        // EXEMPLO DE RESPONSE:
             // {"message":"Message sent"}
-            System.debug('Response: ' + res.getBody());
-        } else {
-            System.debug('Error: ' + res.getStatusCode() + ' - ' + res.getStatus());
-        }
+        return send(req);
     }
 
 
@@ -909,6 +905,22 @@ public with sharing class D4signRequest {
         }
     }
 
+
+
+    private static CalloutDTO send(HttpRequest req) {
+        Http http = new Http();
+        HttpResponse res = http.send(req);
+
+        CalloutDTO result = new CalloutDTO();
+        result.request = req;
+        result.response = res;
+        result.statusCode = res.getStatusCode();
+        result.responseBody = res.getBody();
+        result.endpoint = req.getEndpoint();
+        result.method = req.getMethod();
+
+        return result;
+    }
 
 
 }
