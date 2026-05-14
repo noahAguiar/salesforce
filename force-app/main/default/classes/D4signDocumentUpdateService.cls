@@ -15,68 +15,11 @@ public class D4signDocumentUpdateService {
         try {
 
             CalloutDTO result;
-
-            // =====================================================
-            // 0 - ANEXAR DOCUMENTO
-            // =====================================================
-
-            if(doc.AdicionarAnexo__c){ // se estiver como true e o filho como false, significa que o usuário adicionou o primeiro anexo
-                String base64 = getBase64FromDocument(doc.D4sign_BinaryFile__r.ContentDocumentId__c);
-                
-                result = D4signRequest.postDocument(base64, doc.D4sign_BinaryFile__r.mimeType__c, doc.Name, doc.D4sign_Uuid_folder__c);
-                logger
-                    .setRequestMethod(result.method)
-                    .setEndpoint(result.endpoint)
-                    .setRequest(result.request != null ? result.request.getBody() : null)
-                    .setStatusCode(result.statusCode)
-                    .setResponse(result.responseBody);
-                if (result.statusCode == 200 || result.statusCode == 201) {
-                    logger.setStatus('Sucesso');
-
-                    // Atualiza o documento pai para indicar que o anexo foi adicionado
-                    TriggerHandler.bypass('D4signDocumentTriggerHandler');
-                    update new D4signDocument__c(
-                        Id = doc.Id,
-                        AdicionarAnexo__c = false
-                    );
-                    TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
-                } else {
-                    logger.setStatus('Erro');
-                }
-            }
-            
-            // =====================================================
-            // 0 - ANEXAR DOCUMENTO FILHO
-            // =====================================================            
-            else if(doc.AdicionarAnexoFilho__c){ // se estiver como true, significa que o usuário adicionou um anexo filho
-                String base64 = getBase64FromDocument(doc.D4sign_BinaryFile__r.ContentDocumentId__c);
-                
-                result = D4signRequest.postDocument(base64, doc.D4sign_BinaryFile__r.mimeType__c, doc.Name, doc.D4sign_Uuid_folder__c);
-                logger
-                    .setRequestMethod(result.method)
-                    .setEndpoint(result.endpoint)
-                    .setRequest(result.request != null ? result.request.getBody() : null)
-                    .setStatusCode(result.statusCode)
-                    .setResponse(result.responseBody);
-                if (result.statusCode == 200 || result.statusCode == 201) {
-                    logger.setStatus('Sucesso');
-
-                    // Atualiza o documento pai para indicar que o anexo foi adicionado
-                    TriggerHandler.bypass('D4signDocumentTriggerHandler');
-                    update new D4signDocument__c(
-                        Id = doc.Id,
-                        AdicionarAnexoFilho__c = false
-                    );
-                    TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
-                } else {
-                    logger.setStatus('Erro');
-                }
-            }
             
             // =====================================================
             // 1 - ENVIO PARA ASSINATURA
             // =====================================================
-            else if (!doc.EnviadoAssinatura__c) { // se ainda não foi enviado para assinatura chama sendDocumentForSignatura
+            if (!doc.EnviadoAssinatura__c) { // se ainda não foi enviado para assinatura chama sendDocumentForSignatura
 
                 String signLimitDate =
                     formatDateToDDMMYYYY(doc.sign_limit_date__c);
@@ -179,7 +122,9 @@ public class D4signDocumentUpdateService {
                 } else {
                     logger.setStatus('Erro');
                 }
-            } 
+            } else {
+                return; // se nenhuma das condições for atendida, não faz nada
+            }
 
             Logger.doInsert();
 
@@ -205,17 +150,5 @@ public class D4signDocumentUpdateService {
 
     private static String twoDigits(Integer n) {
         return n < 10 ? '0' + String.valueOf(n) : String.valueOf(n);
-    }
-
-    private static String getBase64FromDocument(String contentDocumentId) {
-        ContentVersion cv = [
-            SELECT VersionData
-            FROM ContentVersion
-            WHERE ContentDocumentId = :contentDocumentId
-            ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
-        Blob fileBlob = cv.VersionData;
-        return EncodingUtil.base64Encode(fileBlob);
     }
 }

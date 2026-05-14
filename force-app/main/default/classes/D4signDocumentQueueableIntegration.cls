@@ -9,7 +9,7 @@ public with sharing class D4signDocumentQueueableIntegration implements Queueabl
         if (documentIds.isEmpty()) return;
         for (Id documentId : documentIds) {
             try {
-                D4signDocumentUpdateService.integrateDocument(documentId);
+                D4signDocumentUpdateService.integrateD4signDocument(documentId);
             } catch (Exception e) {
                 System.debug(LoggingLevel.ERROR, 'Falha integrando Documento ' + documentId + ': ' + e.getMessage());
             }

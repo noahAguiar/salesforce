@@ -29,16 +29,12 @@ public with sharing class D4signDocumentDAO {
                         whatsapp__c,
                         D4signWorkFlow__c,
                         D4sign_BinaryFile__r.documentId__c,
-                        D4sign_BinaryFile__r.mimeType__c,
-                        D4sign_BinaryFile__r.ContentDocumentId__c,
                         EnviarPara__c,
                         sign_limit_date__c,
                         motivo_cancelamento__c,
                         enviarparaassinatura__c,
                         enviadoAssinatura__c,
-                        cancelarDocumento__c,
-                        AdicionarAnexo__c,
-                        AdicionarAnexoFilho__c
+                        cancelarDocumento__c
                 FROM D4signDocument__c 
                 WHERE Id = :D4signDocumentId
         ];
@@ -66,16 +62,12 @@ public with sharing class D4signDocumentDAO {
                         whatsapp__c,
                         D4signWorkFlow__c,
                         D4sign_BinaryFile__r.documentId__c,
-                        D4sign_BinaryFile__r.mimeType__c,
-                        D4sign_BinaryFile__r.ContentDocumentId__c,
                         EnviarPara__c,
                         sign_limit_date__c,
                         motivo_cancelamento__c,
                         enviarparaassinatura__c,
                         enviadoAssinatura__c,
-                        cancelarDocumento__c,
-                        AdicionarAnexo__c,
-                        AdicionarAnexoFilho__c
+                        cancelarDocumento__c
                 FROM D4signDocument__c 
                 WHERE Id IN :D4signDocumentIds
         ];
