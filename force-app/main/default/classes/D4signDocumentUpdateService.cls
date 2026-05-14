@@ -33,11 +33,14 @@ public class D4signDocumentUpdateService {
                 );
 
                 logger
-                    .setRequestMethod(result.method)
                     .setEndpoint(result.endpoint)
+                    .setRequestMethod(result.method)
                     .setRequest(result.request != null ? result.request.getBody() : null)
+                    .setResponse(result.responseBody)
                     .setStatusCode(result.statusCode)
-                    .setResponse(result.responseBody);
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setOperation(result.operation);
 
                 if (result.statusCode == 200 || result.statusCode == 201) {
 
@@ -49,9 +52,9 @@ public class D4signDocumentUpdateService {
                     );
                     TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
 
-                    logger.setStatus('Sucesso');
+                    logger.setSuccess(true);
                 } else {
-                    logger.setStatus('Erro');
+                    logger.setSuccess(false);
                 }
 
             // =====================================================
@@ -71,14 +74,17 @@ public class D4signDocumentUpdateService {
                 );
 
                 logger
-                    .setRequestMethod(result.method)
                     .setEndpoint(result.endpoint)
+                    .setRequestMethod(result.method)
                     .setRequest(result.request != null ? result.request.getBody() : null)
+                    .setResponse(result.responseBody)
                     .setStatusCode(result.statusCode)
-                    .setResponse(result.responseBody);
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setOperation(result.operation);
 
-                if (result.statusCode == 200 || result.statusCode == 204) {
-                    logger.setStatus('Sucesso');
+                if (result.success) {
+                    logger.setSuccess(true);
 
                     TriggerHandler.bypass('D4signDocumentTriggerHandler');
                     update new D4signDocument__c(
@@ -88,7 +94,7 @@ public class D4signDocumentUpdateService {
                     TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
 
                 } else {
-                    logger.setStatus('Erro');
+                    logger.setSuccess(false);
                 }
 
 
@@ -103,14 +109,17 @@ public class D4signDocumentUpdateService {
                 );
 
                 logger
-                    .setRequestMethod(result.method)
                     .setEndpoint(result.endpoint)
+                    .setRequestMethod(result.method)
                     .setRequest(result.request != null ? result.request.getBody() : null)
+                    .setResponse(result.responseBody)
                     .setStatusCode(result.statusCode)
-                    .setResponse(result.responseBody);
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setOperation(result.operation);
 
-                if (result.statusCode == 200 || result.statusCode == 204) {
-                    logger.setStatus('Sucesso');
+                if (result.success) {
+                    logger.setSuccess(true);
 
                     TriggerHandler.bypass('D4signDocumentTriggerHandler');
                     update new D4signDocument__c(
@@ -120,7 +129,7 @@ public class D4signDocumentUpdateService {
                     );
                     TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
                 } else {
-                    logger.setStatus('Erro');
+                    logger.setSuccess(false);
                 }
             } else {
                 return; // se nenhuma das condições for atendida, não faz nada
@@ -130,8 +139,9 @@ public class D4signDocumentUpdateService {
 
         } catch (Exception e) {
             logger
-                .setMessage(e.getMessage() + ' ' + e.getStackTraceString())
-                .setStatus('Erro')
+                .setSuccess(false)
+                .setMessage(e.getMessage())
+                .setexceptionStackTrace(e.getStackTraceString())
                 .doInsert();
         }
     }

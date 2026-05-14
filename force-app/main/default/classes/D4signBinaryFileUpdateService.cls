@@ -29,21 +29,28 @@ public class D4signBinaryFileUpdateService {
                     binaryFile.D4sign_Uuid_folder__c
                 );
 
+                
                 logger
-                    .setRequestMethod(result.method)
                     .setEndpoint(result.endpoint)
+                    .setRequestMethod(result.method)
                     .setRequest(result.request != null ? result.request.getBody() : null)
+                    .setResponse(result.responseBody)
                     .setStatusCode(result.statusCode)
-                    .setResponse(result.responseBody);
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setOperation(result.operation);
 
-                if (result.statusCode == 200 || result.statusCode == 201) {
+
+                if (result.success) {
 
                     // Parse do JSON
-                    D4signUploadResponseDTO response =
-                        (D4signUploadResponseDTO) JSON.deserialize(
-                            result.responseBody,
-                            D4signUploadResponseDTO.class
-                        );
+                    
+                    D4signResponseDTO.PostDocument response =
+                        (D4signResponseDTO.PostDocument)
+                        JSON.deserialize(result.responseBody, D4signResponseDTO.PostDocument.class);
+
+                    String externalId = response.uuid;
+
 
                     if (String.isBlank(response.uuid)) {
                         throw new CalloutException('UUID do documento não retornado pela D4Sign');
@@ -57,10 +64,10 @@ public class D4signBinaryFileUpdateService {
                     );
                     TriggerHandler.clearBypass('D4signBinaryFileTriggerHandler');
 
-                    logger.setStatus('Sucesso');
+                    logger.setSuccess(true);
 
                 } else {
-                    logger.setStatus('Erro');
+                    logger.setSuccess(false);
                 }
             }
 
@@ -82,14 +89,20 @@ public class D4signBinaryFileUpdateService {
                     binaryFile.Name
                 );
 
+                
                 logger
-                    .setRequestMethod(result.method)
                     .setEndpoint(result.endpoint)
+                    .setRequestMethod(result.method)
                     .setRequest(result.request != null ? result.request.getBody() : null)
+                    .setResponse(result.responseBody)
                     .setStatusCode(result.statusCode)
-                    .setResponse(result.responseBody);
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setOperation(result.operation);
 
-                if (result.statusCode == 200 || result.statusCode == 201) {
+                if (result.success) {
+
+                    logger.setSuccess(true);
 
                     TriggerHandler.bypass('D4signBinaryFileTriggerHandler');
                     update new D4signBinaryFile__c(
@@ -98,21 +111,21 @@ public class D4signBinaryFileUpdateService {
                     );
                     TriggerHandler.clearBypass('D4signBinaryFileTriggerHandler');
 
-                    logger.setStatus('Sucesso');
+                    logger.setSuccess(true);
 
                 } else {
-                    logger.setStatus('Erro');
+                    logger.setSuccess(false);
                 }
             }
         }
         catch (Exception e) {
             logger
-                .setMessage(e.getMessage() + ' ' + e.getStackTraceString())
-                .setStatus('Erro')
+                .setSuccess(false)
+                .setMessage(e.getMessage())
+                .setexceptionStackTrace(e.getStackTraceString())
                 .doInsert();
         }
     }
-
     // =====================================================
     // Utilitários
     // =====================================================

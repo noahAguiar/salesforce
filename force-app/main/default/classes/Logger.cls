@@ -1,11 +1,11 @@
 @SuppressWarnings('PMD.ApexCRUDViolation')
 public with sharing class Logger {
 
-    private D4signIntegrationLog__c log;
-    private List<D4signIntegrationLog__c> logs;
+    private IntegrationLog__c log;
+    private List<IntegrationLog__c> logs;
 
     public Logger() {
-        this.log = new D4signIntegrationLog__c();
+        this.log = new IntegrationLog__c();
     }
 
     public Logger setD4signDocument(Id d4signDocumentId) {
@@ -39,41 +39,71 @@ public with sharing class Logger {
     }
 
     public Logger setRequestMethod(String method) {
-        this.log.RequestMethod__c = method;
+        this.log.method__c = method;
         return this;
     }
 
-    public Logger setStatus(String status) {
-        this.log.Status__c = status;
+    public Logger setSuccess(Boolean success) {
+        this.log.success__c = success;
         return this;
     }
 
     public Logger setStatusCode(Integer statusCode) {
-        this.log.StatusCode__c = statusCode;
+        this.log.statusCode__c = statusCode;
         return this;
     }
 
     public Logger setMessage(String message) {
-        this.log.Message__c = message.length() > 32768 ? message.substring(0, 32767) : message;
+        this.log.errorMessage__c = message.length() > 32768 ? message.substring(0, 32767) : message;
         return this;
     }
 
     public Logger setRequest(String request) {
-        this.log.Request__c = request.length() > 32768 ? request.substring(0, 32767) : request;
+        this.log.requestBody__c = request.length() > 32768 ? request.substring(0, 32767) : request;
         return this;
     }
 
     public Logger setResponse(String response) {
-        this.log.Response__c = response.length() > 32768 ? response.substring(0, 32767) : response;
+        this.log.responseBody__c = response.length() > 32768 ? response.substring(0, 32767) : response;
+        return this;
+    }
+
+    public Logger setTimeoutMs(Integer timeoutMs) {
+        this.log.timeoutMs__c = timeoutMs;
+        return this;
+    }
+
+    public Logger setExecutedAt(Datetime executedAt) {
+        this.log.executedAt__c = executedAt;
+        return this;
+    }
+
+    public Logger setDurationMs(Long durationMs) {
+        this.log.durationMs__c = durationMs;
+        return this;
+    }
+
+    public Logger setIntegrationName(String integrationName) {
+        this.log.integrationName__c = integrationName;
+        return this;
+    }
+
+    public Logger setOperation(String operation) {
+        this.log.operation__c = operation;
+        return this;
+    }
+
+    public Logger setexceptionStackTrace(String exceptionStackTrace) {
+        this.log.exceptionStackTrace__c = exceptionStackTrace.length() > 32768 ? exceptionStackTrace.substring(0, 32767) : exceptionStackTrace;
         return this;
     }
 
     public Logger add() {
         if (this.logs == null) {
-            this.logs = new List<D4signIntegrationLog__c>();
+            this.logs = new List<IntegrationLog__c>();
         }
         this.logs.add(this.log);
-        this.log = new D4signIntegrationLog__c();
+        this.log = new IntegrationLog__c();
         return this;
     }
 
