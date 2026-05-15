@@ -499,7 +499,7 @@ public with sharing class D4signRequest {
         return send(req, 'Buscando detalhes do grupo na D4sign');
     }
 
-    public static CalloutDTO postSigners(String documentId, String groupId, Map<String, String> signer) { // Group só pode ser preenchido em uma fase específica do processo
+    public static CalloutDTO postSigners(String documentId, String groupId, List<Map<String, String>> signers) { // Group só pode ser preenchido em uma fase específica do processo
 
         DigitalSignature__mdt d4signSettings = getD4signSettings();
 
@@ -508,7 +508,11 @@ public with sharing class D4signRequest {
             + '/createlist?tokenAPI=' + d4signSettings.tokenAPI__c
             + '&cryptKey=' + d4signSettings.cryptKey__c;
         // Lista final de signers no formato da API
-        Map<String, Object> signerJson = new Map<String, Object>();
+        List<Map<String, Object>> signersBody = new List<Map<String, Object>>();
+
+        for (Map<String, String> signer : signers) {
+            Map<String, Object> signerJson = new Map<String, Object>();
+
             signerJson.put('email', signer.get('email'));
             signerJson.put('act', signer.get('act'));
             signerJson.put('foreign', signer.get('foreign'));
@@ -536,6 +540,7 @@ public with sharing class D4signRequest {
             signerJson.put('d4sign_score_similarity', signer.get('d4sign_score_similarity'));
             signerJson.put('foreign_lang', signer.get('foreign_lang'));
 
+            signersBody.add(signerJson);
         }
 
         Map<String, Object> bodyWrapper = new Map<String, Object>{
@@ -554,6 +559,45 @@ public with sharing class D4signRequest {
             // {"message":[{"key_signer":"MjQzNjI5","email":"omegazworld@icloud.com","act":"1","foreign":"0","certificadoicpbr":0,"assinatura_presencial":0,"doc_auth":"0","embed_methodauth":"email","embed_smsnumber":"+","upload_allow":"0","upload_obs":"","docauthandselfie":0,"skipemail":0,"whatsapp":0,"password_code":"","auth_pix":0,"videoselfie":"0","status":"created","success":"1"}]}
         return send(req, 'Criando signatários do documento na D4sign');
     }
+
+
+    public static CalloutDTO postSingleSigner(String documentId, Map<String, String> signer) {
+
+        DigitalSignature__mdt d4signSettings = getD4signSettings();
+
+        String url = d4signSettings.host__c
+            + 'documents/' + documentId
+            + '/createlist?tokenAPI=' + d4signSettings.tokenAPI__c
+            + '&cryptKey=' + d4signSettings.cryptKey__c;
+
+        Map<String, Object> signerJson = new Map<String, Object>();
+        signerJson.put('email', signer.get('email'));
+        signerJson.put('act', signer.get('act'));
+        signerJson.put('foreign', signer.get('foreign'));
+        signerJson.put('certificadoicpbr', signer.get('certificadoicpbr'));
+        signerJson.put('assinatura_presencial', signer.get('assinatura_presencial'));
+        signerJson.put('docauth', signer.get('docauth'));
+        signerJson.put('docauthandselfie', signer.get('docauthandselfie'));
+        signerJson.put('embed_methodauth', signer.get('embed_methodauth'));
+        signerJson.put('embed_smsnumber', signer.get('embed_smsnumber'));
+        signerJson.put('upload_allow', signer.get('upload_allow'));
+        signerJson.put('upload_obs', signer.get('upload_obs'));
+        signerJson.put('whatsapp_number', signer.get('whatsapp_number'));
+
+        Map<String, Object> bodyWrapper = new Map<String, Object>{
+            'signers' => new List<Object>{ signerJson }
+        };
+
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(url);
+        req.setMethod('POST');
+        req.setHeader('Accept', 'application/json');
+        req.setHeader('Content-Type', 'application/json');
+        req.setBody(JSON.serialize(bodyWrapper));
+
+        return send(req, 'Criando signatário único na D4sign');
+    }
+
 
     public static CalloutDTO editSigner(String documentId, String signerId, String emailBefore, String emailAfter){
         // EXEMPLO:
@@ -806,5 +850,3 @@ public with sharing class D4signRequest {
 
 
 }
-
-

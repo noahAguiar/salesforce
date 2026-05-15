@@ -19,7 +19,7 @@ public class D4signDocumentUpdateService {
             // =====================================================
             // 1 - ENVIO PARA ASSINATURA
             // =====================================================
-            if (!doc.EnviadoAssinatura__c) { // se ainda não foi enviado para assinatura chama sendDocumentForSignatura
+            if (doc.EnviadoAssinatura__c) { // se é para enviar para assinatura chama sendDocumentForSignatura
 
                 String signLimitDate =
                     formatDateToDDMMYYYY(doc.sign_limit_date__c);
@@ -47,7 +47,7 @@ public class D4signDocumentUpdateService {
                     TriggerHandler.bypass('D4signDocumentTriggerHandler');
                     update new D4signDocument__c(
                         Id = doc.Id,
-                        EnviadoAssinatura__c = true,
+                        EnviadoAssinatura__c = false,
                         Fase__c = '3 - Aguardando Assinaturas'
                     );
                     TriggerHandler.clearBypass('D4signDocumentTriggerHandler');

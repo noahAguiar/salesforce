@@ -69,6 +69,8 @@ public class D4signBinaryFileUpdateService {
                 } else {
                     logger.setSuccess(false);
                 }
+
+                logger.doInsert();
             }
 
             // =====================================================
@@ -116,6 +118,8 @@ public class D4signBinaryFileUpdateService {
                 } else {
                     logger.setSuccess(false);
                 }
+
+                logger.doInsert();
             }
         }
         catch (Exception e) {
