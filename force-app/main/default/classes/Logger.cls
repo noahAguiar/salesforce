@@ -8,6 +8,8 @@ public with sharing class Logger {
         this.log = new IntegrationLog__c();
     }
 
+
+    // D4SIGN
     public Logger setD4signDocument(Id d4signDocumentId) {
         this.log.D4signDocument__c = d4signDocumentId;
         return this;
@@ -23,6 +25,17 @@ public with sharing class Logger {
         return this;
     }
 
+
+
+    // CLICKSIGN
+    public Logger setClicksignEnvelope(Id clicksignEnvelopeId) {
+        this.log.ClicksignEnvelope__c = clicksignEnvelopeId;
+        return this;
+    }
+
+
+
+    // GENERIC
     public Logger setClass(String className) {
         this.log.ApexClass__c = className;
         return this;
