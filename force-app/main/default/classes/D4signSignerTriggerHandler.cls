@@ -1,23 +1,75 @@
 public without sharing class D4signSignerTriggerHandler extends TriggerHandler {
 
     public override void afterInsert() {
-        publishD4signSignerIntegrate();
+        System.debug('### ENTROU NO AFTER INSERT');
+        enqueueIntegration(Trigger.new);
     }
 
     public override void afterUpdate() {
-        publishD4signSignerIntegrate();
+        System.debug('### ENTROU NO AFTER UPDATE');
+        enqueueIntegration(Trigger.new);
     }
 
-    public static void publishD4signSignerIntegrate() {
-        List<D4signIntegration__e> events = new List<D4signIntegration__e>();
-        for (D4signSigner__c D4signSigner : (List<D4signSigner__c>) Trigger.new) {
-            D4signIntegration__e event = new D4signIntegration__e(
-                D4signSigner__c = D4signSigner.Id
+    /* ======================================
+       ENVIA IDS PARA O QUEUEABLE
+       ====================================== */
+    private static void enqueueIntegration(List<D4signSigner__c> signers) {
+
+        Set<Id> signerIds = new Set<Id>();
+
+        for (D4signSigner__c signer : signers) {
+            if (signer.Id != null) {
+                signerIds.add(signer.Id);
+            }
+        }
+
+        if (!signerIds.isEmpty()) {
+            System.enqueueJob(
+                new D4signSignerQueueableIntegration(
+                    new List<Id>(signerIds)
+                )
             );
-            events.add(event);
         }
-        if (events.size() > 0) {
-            EventBus.publish(events);
-        }
-    }  
+    }
 }
+
+
+// public without sharing class D4signSignerTriggerHandler extends TriggerHandler {
+
+// public override void afterInsert() {
+//     System.debug('### ENTROU NO AFTER INSERT');
+//     publishD4signSignerIntegrate(Trigger.new);
+// }
+
+// public override void afterUpdate() {
+//     System.debug('### ENTROU NO AFTER UPDATE');
+//     publishD4signSignerIntegrate(Trigger.new);
+// }
+
+
+//     private static void publishD4signSignerIntegrate(List<D4signSigner__c> signers) {
+
+//         List<D4signIntegration__e> events = new List<D4signIntegration__e>();
+
+//         for (D4signSigner__c signer : signers) {
+//             events.add(new D4signIntegration__e(
+//                 D4signSigner__c = signer.Id
+//             ));
+//         }
+
+//         if (!events.isEmpty()) {
+//             List<Database.SaveResult> results = EventBus.publish(events);
+
+//             for (Database.SaveResult sr : results) {
+//                 if (!sr.isSuccess()) {
+//                     for (Database.Error err : sr.getErrors()) {
+//                         System.debug(
+//                             LoggingLevel.ERROR,
+//                             'Erro ao publicar Platform Event: ' + err.getMessage()
+//                         );
+//                     }
+//                 }
+//             }
+//         }
+//     }
+// }
