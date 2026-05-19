@@ -77,7 +77,17 @@ public with sharing class Logger {
     }
 
     public Logger setResponse(String response) {
-        this.log.responseBody__c = response.length() > 32768 ? response.substring(0, 32767) : response;
+
+        if (String.isBlank(response)) {
+            this.log.responseBody__c = null;
+            return this;
+        }
+
+        this.log.responseBody__c =
+            response.length() > 32768
+                ? response.substring(0, 32767)
+                : response;
+
         return this;
     }
 

@@ -20,13 +20,14 @@ public with sharing class ClicksignEnvelopeDAO {
                     Remind_interval__c,
                     Default_message__c,
                     Modified__c,
-                    Pasta__c,
+                    Pasta__r.Folder_Id__c,
                     Block_after_refusal__c,
                     PDF__c,
                     Rubric_enabled__c,
                     Status__c,
                     Visualizado__c,
-                    ContentDocumentId__c
+                    ContentDocumentId__c,
+                    EnviarEnvelope__c
                FROM ClicksignEnvelope__c
                WHERE Id = :ClicksignEnvelopeId
         ];
@@ -48,13 +49,14 @@ public with sharing class ClicksignEnvelopeDAO {
                     Remind_interval__c,
                     Default_message__c,
                     Modified__c,
-                    Pasta__c,
+                    Pasta__r.Folder_Id__c,
                     Block_after_refusal__c,
                     PDF__c,
                     Rubric_enabled__c,
                     Status__c,
                     Visualizado__c,
-                    ContentDocumentId__c
+                    ContentDocumentId__c,
+                    EnviarEnvelope__c
                FROM ClicksignEnvelope__c
                WHERE Id IN :ClicksignEnvelopeIds
         ];
