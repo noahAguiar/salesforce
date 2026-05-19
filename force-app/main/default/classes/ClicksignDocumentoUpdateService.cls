@@ -78,7 +78,29 @@ public class ClicksignDocumentoUpdateService {
                ===================================================== */
 
             else{
+                result = ClicksignRequest.patchDocument(documento.Envelope__r.Envelope_id__c, documento.Document_id__c, documento.Status__c);
+                logger
+                    .setEndpoint(result.endpoint)
+                        .setRequestMethod(result.method)
+                        .setRequest(result.request != null ? result.request.getBody() : null)
+                        .setResponse(result.responseBody)
+                        .setStatusCode(result.statusCode)
+                        .setDurationMs(result.durationMs)
+                        .setExecutedAt(result.executedAt)
+                        .setOperation(result.operation);
                 
+                if(!result.success){
+                    logger.setSuccess(false).doInsert();
+                    return;
+                }
+
+                logger.setSuccess(true);
+                    TriggerHandler.bypass('ClicksignsignDocumentoTriggerHandler');
+                    update new ClicksignDocumento__c(
+                        Id = documento.Id,
+                        Integrar__c = false
+                    );
+                    TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
             }
             
         }
