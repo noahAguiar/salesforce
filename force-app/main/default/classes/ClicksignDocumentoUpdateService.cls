@@ -23,12 +23,20 @@ public class ClicksignDocumentoUpdateService {
             if (String.IsBlank(documento.Document_id__c)){
 
                 String base64 = getBase64FromDocument(documento.ContentDocumentId__c);
+                // String que vem do campo (JSON)
+                Map<String, Object> metadata = new Map<String, Object>();
 
+                if (String.isNotBlank(documento.Metadata__c)) {
+                    metadata = (Map<String, Object>)
+                        JSON.deserializeUntyped(documento.Metadata__c);
+                }
+
+                // Chamada do método
                 result = ClicksignRequest.postDocument(
                     documento.Envelope__r.Envelope_id__c,
                     documento.Name,
                     base64,
-                    ''
+                    metadata
                 );
 
                 logger
@@ -62,10 +70,9 @@ public class ClicksignDocumentoUpdateService {
                 }
 
                 TriggerHandler.bypass('ClicksignDocumentoTriggerHandler');
-                update new ClicksignEnvelope__c(
+                update new ClicksignDocumento__c(
                     Id = documento.Id,
-                    Documento_id__c = documentoExternalId,
-                    EnviarDocumento__c = false
+                    Document_id__c = documentoExternalId
                 );
                 TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
 
@@ -103,6 +110,13 @@ public class ClicksignDocumentoUpdateService {
                     TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
             }
             
+        }
+        catch (Exception e) {
+            logger
+                .setSuccess(false)
+                .setMessage(e.getMessage())
+                .setexceptionStackTrace(e.getStackTraceString())
+                .doInsert();
         }
     }
 
