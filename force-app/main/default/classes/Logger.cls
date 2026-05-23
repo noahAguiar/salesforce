@@ -38,6 +38,11 @@ public with sharing class Logger {
         return this;
     }
 
+    public Logger setClicksignSignatario(Id clicksignSignatarioId){
+        this.log.ClicksignSignatario__c = clicksignSignatarioId;
+        return this;
+    }
+
 
 
     // GENERIC
