@@ -1,30 +1,38 @@
 public class ClicksignSignatarioUpdateService {
+
     public static void integrateClicksignSignatario(Id clicksignSignatarioId){
+
         Logger logger = new Logger();
-        logger
-            .setClass('ClicksignSignatarioUpdateService')
-            .setApexMethod('integrateClicksignSignatario')
-            .setClicksignSignatario(clicksignSignatarioId);
 
         ClicksignSignatario__c signatario =
             ClicksignSignatarioDAO.getInstance().getById(clicksignSignatarioId);
 
-        
         try{
             CalloutDTO result;
-            
-             /* =====================================================
+            CalloutDTO result2;
+
+            /* =====================================================
                1 - CRIAR SIGNATARIO NA CLICKSIGN
                ===================================================== */
             if(String.isBlank(signatario.Signer_id__c) && signatario.integrar__c){
-                
+
                 Map<String, Object> communicateEvents = new Map<String, Object>();
 
                 if (String.isNotBlank(signatario.communicateEvents__c)) {
                     communicateEvents = (Map<String, Object>)
                         JSON.deserializeUntyped(signatario.communicateEvents__c);
                 }
-                
+
+                ClicksignDocumento__c doc = [
+                    SELECT Document_id__c
+                    FROM ClicksignDocumento__c
+                    WHERE envelope__r.envelope_id__c = :signatario.envelope__r.envelope_id__c
+                    ORDER BY CreatedDate DESC
+                    LIMIT 1
+                ];
+
+                String documentId = doc.Document_id__c;
+
                 result = ClicksignRequest.postSigner(
                     signatario.envelope__r.envelope_id__c,
                     signatario.name,
@@ -39,22 +47,28 @@ public class ClicksignSignatarioUpdateService {
                     communicateEvents
                 );
 
+                // LOG SIGNER
                 logger
+                    .setClass('ClicksignSignatarioUpdateService')
+                    .setApexMethod('integrateClicksignSignatario')
+                    .setClicksignSignatario(clicksignSignatarioId)
                     .setEndpoint(result.endpoint)
-                        .setRequestMethod(result.method)
-                        .setRequest(result.request != null ? result.request.getBody() : null)
-                        .setResponse(result.responseBody)
-                        .setStatusCode(result.statusCode)
-                        .setDurationMs(result.durationMs)
-                        .setExecutedAt(result.executedAt)
-                        .setOperation(result.operation);
+                    .setRequestMethod(result.method)
+                    .setRequest(result.request != null ? result.request.getBody() : null)
+                    .setResponse(result.responseBody)
+                    .setStatusCode(result.statusCode)
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setOperation(result.operation)
+                    .setSuccess(result.success)
+                    .add();
 
                 if(!result.success){
-                    logger.setSuccess(false).doInsert();
+                    logger.doInsert();
                     return;
                 }
 
-                // Parse da resposta
+                // parse resposta
                 Map<String, Object> fullResponse =
                     (Map<String, Object>) JSON.deserializeUntyped(result.responseBody);
 
@@ -64,64 +78,104 @@ public class ClicksignSignatarioUpdateService {
                 String signatarioExternalId = (String) data.get('id');
 
                 if (String.isBlank(signatarioExternalId)) {
-                    throw new CalloutException(
-                        'ID do signatario não retornado pela Clicksign'
-                    );
+                    throw new CalloutException('ID do signatario não retornado');
                 }
 
+                // ===== REQUIREMENTS =====
+                result2 = ClicksignRequest.postBulkRequirements(
+                    signatario.envelope__r.envelope_id__c,
+                    documentId,
+                    signatarioExternalId,
+                    signatario.role__c,
+                    signatario.auth__c,
+                    ''
+                );
+
+                logger
+                    .setClass('ClicksignSignatarioUpdateService')
+                    .setApexMethod('integrateClicksignSignatario')
+                    .setClicksignSignatario(clicksignSignatarioId)
+                    .setEndpoint(result2.endpoint)
+                    .setRequestMethod(result2.method)
+                    .setRequest(result2.request != null ? result2.request.getBody() : null)
+                    .setResponse(result2.responseBody)
+                    .setStatusCode(result2.statusCode)
+                    .setDurationMs(result2.durationMs)
+                    .setExecutedAt(result2.executedAt)
+                    .setOperation(result2.operation)
+                    .setSuccess(result2.success)
+                    .add();
+
+                // UPDATE
                 TriggerHandler.bypass('ClicksignSignatarioTriggerHandler');
+
                 update new ClicksignSignatario__c(
                     Id = signatario.Id,
                     Signer_id__c = signatarioExternalId
                 );
+
                 TriggerHandler.clearBypass('ClicksignSignatarioTriggerHandler');
 
-                logger.setSuccess(true).doInsert();
+                logger.doInsert();
             }
 
-
-
             /* =====================================================
-               2 - DELETAR SIGNATARIO NA CLICKSIGN
+               2 - DELETAR SIGNATARIO
                ===================================================== */
             else if(!String.isBlank(signatario.Signer_id__c) && signatario.DeletarSignatario__c){
-                result = ClicksignRequest.deleteSigner(signatario.envelope__r.envelope_id__c, 
+
+                result = ClicksignRequest.deleteSigner(
+                    signatario.envelope__r.envelope_id__c,
                     signatario.Signer_id__c
                 );
+
+                // LOG DELETE
                 logger
+                    .setClass('ClicksignSignatarioUpdateService')
+                    .setApexMethod('integrateClicksignSignatario')
+                    .setClicksignSignatario(clicksignSignatarioId)
                     .setEndpoint(result.endpoint)
-                        .setRequestMethod(result.method)
-                        .setRequest(result.request != null ? result.request.getBody() : null)
-                        .setResponse(result.responseBody)
-                        .setStatusCode(result.statusCode)
-                        .setDurationMs(result.durationMs)
-                        .setExecutedAt(result.executedAt)
-                        .setOperation(result.operation);
-                
+                    .setRequestMethod(result.method)
+                    .setRequest(result.request != null ? result.request.getBody() : null)
+                    .setResponse(result.responseBody)
+                    .setStatusCode(result.statusCode)
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setOperation(result.operation)
+                    .setSuccess(result.success)
+                    .add();
+
                 if(!result.success){
-                    logger.setSuccess(false).doInsert();
+                    logger.doInsert();
                     return;
                 }
 
-                logger.setSuccess(true);
-                    TriggerHandler.bypass('ClicksignsignSignatarioTriggerHandler');
-                    update new ClicksignSignatario__c(
-                        Id = signatario.Id,
-                        DeletarSignatario__c = false,
-                        integrar__c = false,
-                        Signer_id__c = null
-                    );
-                    TriggerHandler.clearBypass('ClicksignSignatarioTriggerHandler');
+                TriggerHandler.bypass('ClicksignSignatarioTriggerHandler');
+
+                update new ClicksignSignatario__c(
+                    Id = signatario.Id,
+                    DeletarSignatario__c = false,
+                    integrar__c = false,
+                    Signer_id__c = null
+                );
+
+                TriggerHandler.clearBypass('ClicksignSignatarioTriggerHandler');
+
+                logger.doInsert();
             }
         }
         catch (Exception e){
+
             logger
+                .setClass('ClicksignSignatarioUpdateService')
+                .setApexMethod('integrateClicksignSignatario')
+                .setClicksignSignatario(clicksignSignatarioId)
                 .setSuccess(false)
                 .setMessage(e.getMessage())
                 .setexceptionStackTrace(e.getStackTraceString())
-                .doInsert();
+                .add();
+
+            logger.doInsert();
         }
-
-
     }
 }
