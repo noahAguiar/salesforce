@@ -20,7 +20,9 @@ public with sharing class ClicksignSignatarioDAO {
                     Location_required_enabled__c,
                     refusable__c,
                     Group__c,
-                    DeletarSignatario__c
+                    DeletarSignatario__c,
+                    Auth__c,
+                    Role__c
                FROM ClicksignSignatario__c
                WHERE Id = :ClicksignSignatarioId
         ];
@@ -41,7 +43,9 @@ public with sharing class ClicksignSignatarioDAO {
                     Location_required_enabled__c,
                     refusable__c,
                     Group__c,
-                    DeletarSignatario__c
+                    DeletarSignatario__c,
+                    Auth__c,
+                    Role__c
                FROM ClicksignSignatario__c
                WHERE Id IN :ClicksignSignatarioIds
         ];
