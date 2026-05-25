@@ -74,9 +74,8 @@ public class ClicksignDocumentoUpdateService {
                     Id = documento.Id,
                     Document_id__c = documentoExternalId
                 );
-                TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
-
                 logger.setSuccess(true).doInsert();
+                TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
             }
 
 
@@ -107,6 +106,7 @@ public class ClicksignDocumentoUpdateService {
                         Id = documento.Id,
                         Integrar__c = false
                     );
+                    logger.setSuccess(true).doInsert();
                     TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
             }
             

@@ -24,7 +24,7 @@ public class ClicksignSignatarioUpdateService {
                 }
 
                 ClicksignDocumento__c doc = [
-                    SELECT Document_id__c
+                    SELECT Id, Document_id__c
                     FROM ClicksignDocumento__c
                     WHERE envelope__r.envelope_id__c = :signatario.envelope__r.envelope_id__c
                     ORDER BY CreatedDate DESC
@@ -88,7 +88,7 @@ public class ClicksignSignatarioUpdateService {
                     signatarioExternalId,
                     signatario.role__c,
                     signatario.auth__c,
-                    ''
+                    '0'
                 );
 
                 logger

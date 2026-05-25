@@ -11,7 +11,8 @@ public with sharing class ClicksignDocumentoDAO {
                         Integrar__c,
                         Document_id__c,
                         Envelope__r.Envelope_id__c,
-                        Metadata__c
+                        Metadata__c,
+                        Status__c
                 FROM ClicksignDocumento__c
                 WHERE Id = :ClicksignDocumentoId
         ];
@@ -24,7 +25,8 @@ public with sharing class ClicksignDocumentoDAO {
                         Integrar__c,
                         Document_id__c,
                         Envelope__r.Envelope_id__c,
-                        Metadata__c
+                        Metadata__c,
+                        Status__c
                 FROM ClicksignDocumento__c
                 WHERE Id IN :ClicksignDocumentoIds
         ];
