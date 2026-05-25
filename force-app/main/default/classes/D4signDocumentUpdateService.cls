@@ -4,10 +4,6 @@ public class D4signDocumentUpdateService {
     public static void integrateD4signDocument(Id d4signDocumentId) {
 
         Logger logger = new Logger();
-        logger
-            .setClass('D4signDocumentUpdateService')
-            .setApexMethod('integrateD4signDocument')
-            .setD4signDocument(d4signDocumentId);
 
         D4signDocument__c doc =
             D4signDocumentDAO.getInstance().getById(d4signDocumentId);
@@ -15,6 +11,7 @@ public class D4signDocumentUpdateService {
         try {
 
             CalloutDTO result;
+            CalloutDTO result2;
             
             // =====================================================
             // 1 - ENVIO PARA ASSINATURA
@@ -31,31 +28,62 @@ public class D4signDocumentUpdateService {
                     doc.D4sign_message__c,
                     signLimitDate
                 );
+                
+                // LOG ENVIO PARA ASSINATURA
+                        logger
+                            .setClass('D4signDocumentUpdateService')
+                            .setApexMethod('integrateD4signDocument')
+                            .setD4signDocument(d4signDocumentId)
+                            .setEndpoint(result.endpoint)
+                            .setRequestMethod(result.method)
+                            .setRequest(result.request != null ? result.request.getBody() : null)
+                            .setResponse(result.responseBody)
+                            .setStatusCode(result.statusCode)
+                            .setDurationMs(result.durationMs)
+                            .setExecutedAt(result.executedAt)
+                            .setOperation(result.operation)
+                            .setSuccess(result.success)
+                            .add();
 
-                logger
-                    .setEndpoint(result.endpoint)
-                    .setRequestMethod(result.method)
-                    .setRequest(result.request != null ? result.request.getBody() : null)
-                    .setResponse(result.responseBody)
-                    .setStatusCode(result.statusCode)
-                    .setDurationMs(result.durationMs)
-                    .setExecutedAt(result.executedAt)
-                    .setOperation(result.operation);
-
-                if (result.statusCode == 200 || result.statusCode == 201) {
-
-                    TriggerHandler.bypass('D4signDocumentTriggerHandler');
-                    update new D4signDocument__c(
-                        Id = doc.Id,
-                        EnviadoAssinatura__c = false,
-                        Fase__c = '3 - Aguardando Assinaturas'
-                    );
-                    TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
-
-                    logger.setSuccess(true);
-                } else {
-                    logger.setSuccess(false);
+                if (!result.success) {
+                    logger.setSuccess(false).doInsert();
+                    return;
                 }
+
+                result2 = D4signRequest.createWebhook(
+                    doc.D4sign_BinaryFile__r.documentId__c
+                );
+
+                // LOG CRIAÇÃO DE WEBHOOK
+                logger
+                    .setClass('D4signDocumentUpdateService')
+                    .setApexMethod('integrateD4signDocument')
+                    .setD4signDocument(d4signDocumentId)
+                    .setEndpoint(result2.endpoint)
+                    .setRequestMethod(result2.method)
+                    .setRequest(result2.request != null ? result2.request.getBody() : null)
+                    .setResponse(result2.responseBody)
+                    .setStatusCode(result2.statusCode)
+                    .setDurationMs(result2.durationMs)
+                    .setExecutedAt(result2.executedAt)
+                    .setOperation(result2.operation)
+                    .setSuccess(result2.success)
+                    .add();
+
+                if (!result2.success) {
+                    logger.setSuccess(false).doInsert();
+                    return;
+                }
+
+                TriggerHandler.bypass('D4signDocumentTriggerHandler');
+                update new D4signDocument__c(
+                    Id = doc.Id,
+                    EnviadoAssinatura__c = false,
+                    Fase__c = '3 - Aguardando Assinaturas'
+                );
+                TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
+
+                logger.setSuccess(true);
 
             // =====================================================
             // 2 - REENVIO DE LINK
