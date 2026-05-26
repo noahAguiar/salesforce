@@ -2,6 +2,7 @@ public class ClicksignDocumentoUpdateService {
     public static void integrateClicksignDocumento(Id clicksignDocumentoId) {
         Logger logger = new Logger();
         logger
+            .setIntegrationName('Clicksign')
             .setClass('ClicksignDocumentoUpdateService')
             .setApexMethod('integrateClicksignDocumento')
             .setClicksignDocumento(clicksignDocumentoId);

@@ -32,9 +32,10 @@ public with sharing class D4signDocumentDAO {
                         EnviarPara__c,
                         sign_limit_date__c,
                         motivo_cancelamento__c,
-                        enviarparaassinatura__c,
-                        enviadoAssinatura__c,
-                        cancelarDocumento__c
+                        integrar__c,
+                        reenviarlink__c,
+                        cancelarDocumento__c,
+                        ativar__c
                 FROM D4signDocument__c 
                 WHERE Id = :D4signDocumentId
         ];
@@ -65,9 +66,10 @@ public with sharing class D4signDocumentDAO {
                         EnviarPara__c,
                         sign_limit_date__c,
                         motivo_cancelamento__c,
-                        enviarparaassinatura__c,
-                        enviadoAssinatura__c,
-                        cancelarDocumento__c
+                        integrar__c,
+                        reenviarlink__c,
+                        cancelarDocumento__c,
+                        ativar__c
                 FROM D4signDocument__c 
                 WHERE Id IN :D4signDocumentIds
         ];

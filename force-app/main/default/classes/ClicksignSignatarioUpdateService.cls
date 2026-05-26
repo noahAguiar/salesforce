@@ -49,6 +49,7 @@ public class ClicksignSignatarioUpdateService {
 
                 // LOG SIGNER
                 logger
+                    .setIntegrationName('Clicksign')
                     .setClass('ClicksignSignatarioUpdateService')
                     .setApexMethod('integrateClicksignSignatario')
                     .setClicksignSignatario(clicksignSignatarioId)
@@ -92,6 +93,7 @@ public class ClicksignSignatarioUpdateService {
                 );
 
                 logger
+                    .setIntegrationName('Clicksign')
                     .setClass('ClicksignSignatarioUpdateService')
                     .setApexMethod('integrateClicksignSignatario')
                     .setClicksignSignatario(clicksignSignatarioId)
@@ -131,6 +133,7 @@ public class ClicksignSignatarioUpdateService {
 
                 // LOG DELETE
                 logger
+                    .setIntegrationName('Clicksign')
                     .setClass('ClicksignSignatarioUpdateService')
                     .setApexMethod('integrateClicksignSignatario')
                     .setClicksignSignatario(clicksignSignatarioId)
@@ -167,6 +170,7 @@ public class ClicksignSignatarioUpdateService {
         catch (Exception e){
 
             logger
+                .setIntegrationName('Clicksign')
                 .setClass('ClicksignSignatarioUpdateService')
                 .setApexMethod('integrateClicksignSignatario')
                 .setClicksignSignatario(clicksignSignatarioId)

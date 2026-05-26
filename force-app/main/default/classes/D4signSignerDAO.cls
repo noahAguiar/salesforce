@@ -21,7 +21,8 @@ public with sharing class D4signSignerDAO {
                         D4sign_whatsapp_number__c,
                         D4sign_key_signer__c,
                         documentId__c,
-                        AdicionarSignatario__c
+                        Integrar__c,
+                        D4signEmailBefore__c
                 FROM D4signSigner__c
                 WHERE Id = :D4signSignerId
         ];
@@ -44,7 +45,8 @@ public with sharing class D4signSignerDAO {
                         D4sign_whatsapp_number__c,
                         D4sign_key_signer__c,
                         documentId__c,
-                        AdicionarSignatario__c
+                        Integrar__c,
+                        D4signEmailBefore__c
                 FROM D4signSigner__c
                 WHERE Id IN :D4signSignerIds
         ];

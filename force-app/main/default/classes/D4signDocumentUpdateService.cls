@@ -16,7 +16,7 @@ public class D4signDocumentUpdateService {
             // =====================================================
             // 1 - ENVIO PARA ASSINATURA
             // =====================================================
-            if (doc.EnviadoAssinatura__c) { // se é para enviar para assinatura chama sendDocumentForSignatura
+            if (doc.Integrar__c && doc.ativar__c) { // se é para enviar para assinatura chama sendDocumentForSignatura
 
                 String signLimitDate =
                     formatDateToDDMMYYYY(doc.sign_limit_date__c);
@@ -31,6 +31,7 @@ public class D4signDocumentUpdateService {
                 
                 // LOG ENVIO PARA ASSINATURA
                         logger
+                            .setIntegrationName('D4sign')
                             .setClass('D4signDocumentUpdateService')
                             .setApexMethod('integrateD4signDocument')
                             .setD4signDocument(d4signDocumentId)
@@ -56,6 +57,7 @@ public class D4signDocumentUpdateService {
 
                 // LOG CRIAÇÃO DE WEBHOOK
                 logger
+                    .setIntegrationName('D4sign')
                     .setClass('D4signDocumentUpdateService')
                     .setApexMethod('integrateD4signDocument')
                     .setD4signDocument(d4signDocumentId)
@@ -78,7 +80,7 @@ public class D4signDocumentUpdateService {
                 TriggerHandler.bypass('D4signDocumentTriggerHandler');
                 update new D4signDocument__c(
                     Id = doc.Id,
-                    EnviadoAssinatura__c = false,
+                    Ativar__c = false,
                     Fase__c = '3 - Aguardando Assinaturas'
                 );
                 TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
@@ -88,7 +90,7 @@ public class D4signDocumentUpdateService {
             // =====================================================
             // 2 - REENVIO DE LINK
             // =====================================================
-            } else if(doc.EnviarParaAssinatura__c) { // se o documento já foi enviado para assinatura e a opção "Enviar Para Assinatura" estiver marcada, chama resendLinkDocument para reenviar o link de assinatura por email ou whatsapp
+            } else if(doc.Integrar__c && doc.ReenviarLink__c) { 
 
                 String emailOrWhatsapp =
                     doc.EnviarPara__c == 'Email'
@@ -117,7 +119,7 @@ public class D4signDocumentUpdateService {
                     TriggerHandler.bypass('D4signDocumentTriggerHandler');
                     update new D4signDocument__c(
                         Id = doc.Id,
-                        EnviarParaAssinatura__c = false
+                        ReenviarLink__c = false
                     );
                     TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
 
@@ -129,7 +131,7 @@ public class D4signDocumentUpdateService {
             // =====================================================
             // 3 - CANCELAR DOCUMENTO
             // ===================================================== 
-            } else if(doc.cancelarDocumento__c) { // se o documento já foi enviado para assinatura e estiver marcado para ser cancelado, chama cancelDocument para cancelar o documento na D4sign
+            } else if(doc.Integrar__c && doc.cancelarDocumento__c) { // se o documento já foi enviado para assinatura e estiver marcado para ser cancelado, chama cancelDocument para cancelar o documento na D4sign
 
                 result = D4signRequest.cancelDocument(
                     doc.D4sign_BinaryFile__r.documentId__c,
@@ -153,7 +155,8 @@ public class D4signDocumentUpdateService {
                     update new D4signDocument__c(
                         Id = doc.Id,
                         cancelarDocumento__c = false,
-                        Fase__c = '6 - Cancelado'
+                        Fase__c = '6 - Cancelado',
+                        Integrar__c = false
                     );
                     TriggerHandler.clearBypass('D4signDocumentTriggerHandler');
                 } else {

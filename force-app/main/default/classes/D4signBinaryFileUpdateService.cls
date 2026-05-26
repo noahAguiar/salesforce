@@ -4,6 +4,7 @@ public class D4signBinaryFileUpdateService {
 
         Logger logger = new Logger();
         logger
+            .setIntegrationName('D4sign')
             .setClass('D4signBinaryFileUpdateService')
             .setApexMethod('integrateD4signBinaryFile')
             .setD4signBinaryFile(d4signBinaryFileId);

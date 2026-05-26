@@ -4,6 +4,7 @@ public class ClicksignEnvelopeUpdateService {
 
         Logger logger = new Logger();
         logger
+            .setIntegrationName('Clicksign')
             .setClass('ClicksignEnvelopeUpdateService')
             .setApexMethod('integrateClicksignEnvelope')
             .setClicksignEnvelope(clicksignEnvelopeId);
