@@ -22,7 +22,8 @@ public with sharing class D4signSignerDAO {
                         D4sign_key_signer__c,
                         documentId__c,
                         Integrar__c,
-                        D4signEmailBefore__c
+                        D4signEmailBefore__c,
+                        DeletarSignatario__c
                 FROM D4signSigner__c
                 WHERE Id = :D4signSignerId
         ];
@@ -46,7 +47,8 @@ public with sharing class D4signSignerDAO {
                         D4sign_key_signer__c,
                         documentId__c,
                         Integrar__c,
-                        D4signEmailBefore__c
+                        D4signEmailBefore__c,
+                        DeletarSignatario__c
                 FROM D4signSigner__c
                 WHERE Id IN :D4signSignerIds
         ];

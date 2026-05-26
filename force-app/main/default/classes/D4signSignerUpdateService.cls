@@ -115,6 +115,45 @@ public class D4signsignerUpdateService {
             }
 
 
+            // =====================================================
+            // 2 - DELETAR SIGNATARIO
+            // =====================================================
+            else if (signer.D4sign_key_signer__c != null && signer.Integrar__c && signer.DeletarSignatario__c) {
+                
+                result = D4signRequest.deleteSigner(signer.documentId__c, signer.D4signEmail__c, signer.D4sign_key_signer__c);
+                
+                logger
+                    .setEndpoint(result.endpoint)
+                    .setRequestMethod(result.method)
+                    .setRequest(result.request != null ? result.request.getBody() : null)
+                    .setResponse(result.responseBody)
+                    .setStatusCode(result.statusCode)
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setOperation(result.operation);
+
+                if (result.success){
+                    
+                    TriggerHandler.bypass('D4signSignerTriggerHandler');
+                    update new D4signSigner__c(
+                        Id = signer.Id,
+                        D4sign_key_signer__c = '',
+                        DeletarSignatario__c = false,
+                        Integrar__c = false
+                    );
+                    TriggerHandler.clearBypass('D4signSignerTriggerHandler');
+
+                    logger
+                        .setSuccess(true)
+                        .doInsert();
+                } else {
+                    logger
+                        .setSuccess(false)
+                        .doInsert();
+                }
+            }
+
+
         } catch (Exception e) {
             logger
                 .setSuccess(false)
