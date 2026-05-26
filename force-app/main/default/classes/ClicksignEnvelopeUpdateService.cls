@@ -101,7 +101,22 @@ public class ClicksignEnvelopeUpdateService {
                     .setExecutedAt(result.executedAt)
                     .setOperation(result.operation)
                     .setSuccess(result.success)
-                    .doInsert();
+
+                if (!result.success) {
+                    logger.setSuccess(false).doInsert();
+                    return;
+                }
+
+                TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
+                update new ClicksignEnvelope__c(
+                    Id = envelope.Id,
+                    Fase__c = 'Aguardando signatários'
+                );
+                TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
+
+                logger.setSuccess(true).doInsert();
+
+
             }
         }
         catch (Exception e) {

@@ -81,7 +81,7 @@ public class D4signsignerUpdateService {
             // =====================================================
             // 2 - EDITAR SIGNATÁRIO
             // =====================================================
-            else if (signer.D4sign_key_signer__c != null && signer.Integrar__c) {
+            else if (signer.D4sign_key_signer__c != null && signer.Integrar__c && !signer.DeletarSignatario__c) {
                 
                 result = D4signRequest.editSigner(signer.documentId__c, signer.D4sign_key_signer__c, signer.D4signEmailBefore__c, signer.D4signEmail__c);
                 
@@ -116,7 +116,7 @@ public class D4signsignerUpdateService {
 
 
             // =====================================================
-            // 2 - DELETAR SIGNATARIO
+            // 3 - DELETAR SIGNATARIO
             // =====================================================
             else if (signer.D4sign_key_signer__c != null && signer.Integrar__c && signer.DeletarSignatario__c) {
                 
