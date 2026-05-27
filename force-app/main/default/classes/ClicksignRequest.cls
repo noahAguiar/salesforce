@@ -575,6 +575,52 @@ public with sharing class ClicksignRequest {
         return send(req, 'Criando requirements em BULK na Clicksign');
     }
 
+    public static CalloutDTO postNotification(
+        String envelopeId,
+        String signerId
+    ){
+        DigitalSignature__mdt settings = getClicksignSettings();
+
+        HttpRequest req = new HttpRequest();
+
+        if(!String.isBlank(signerId)){
+            req.setEndpoint(
+                settings.host__c +
+                'envelopes/' + envelopeId +
+                '/signers/' + signerId +
+                '/notifications'
+            );
+        } else {
+            req.setEndpoint(
+                settings.host__c +
+                'envelopes/' + envelopeId +
+                '/notifications'
+            );
+        }
+        
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/vnd.api+json');
+        req.setHeader('accept', 'application/vnd.api+json');
+        req.setHeader('Authorization', settings.tokenAPI__c);
+
+        
+        Map<String, Object> attributes = new Map<String, Object>{
+            'message' => null
+        };
+        
+        Map<String, Object> payload = new Map<String, Object>{
+            'data' => new Map<String, Object>{
+                'type' => 'notifications',
+                'attributes' => attributes
+            }
+        };
+        
+
+        req.setBody(JSON.serialize(payload));
+
+        return send(req, 'Encaminhando notificação');
+    }
+
     
     private static Map<String, Object> buildRequirementRelationships(
         String documentId,
@@ -595,9 +641,6 @@ public with sharing class ClicksignRequest {
             }
         };
     }
-
-
-    // CRIAR NOTIFICAÇÃO PARA SIGNATÁRIO --------> PENDENTE
 
 
 
