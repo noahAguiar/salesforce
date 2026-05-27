@@ -14,6 +14,8 @@ public class ClicksignEnvelopeUpdateService {
 
         try {
             CalloutDTO result;
+            CalloutDTO result2;
+
             String pastaId = ( envelope.pasta__c != null? envelope.pasta__r.Folder_Id__c : '');
 
             /* =====================================================
@@ -106,6 +108,9 @@ public class ClicksignEnvelopeUpdateService {
                     logger.setSuccess(false).doInsert();
                     return;
                 }
+
+                // SE ATIVOU COM SUCESSO, CRIAR NOTIFICAÇÃO PARA O PRIMEIRO SIGNATÁRIO DE ACORDO COM A ORDEM DE ASSINATURA
+                // PENDENTE
 
                 TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
                 update new ClicksignEnvelope__c(

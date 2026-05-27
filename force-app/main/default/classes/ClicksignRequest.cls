@@ -596,6 +596,11 @@ public with sharing class ClicksignRequest {
         };
     }
 
+
+    // CRIAR NOTIFICAÇÃO PARA SIGNATÁRIO --------> PENDENTE
+
+
+
     private static CalloutDTO send(HttpRequest req, String operation) {
         CalloutDTO dto = new CalloutDTO();
         dto.request = req;
