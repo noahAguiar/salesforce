@@ -84,8 +84,8 @@ public class ClicksignDocumentoUpdateService {
                2 - ATUALIZAR DOCUMENTO NA CLICKSIGN
                ===================================================== */
 
-            else{
-                result = ClicksignRequest.patchDocument(documento.Envelope__r.Envelope_id__c, documento.Document_id__c, documento.Status__c);
+            else if (documento.CancelarDocumento__c){
+                result = ClicksignRequest.patchDocument(documento.Envelope__r.Envelope_id__c, documento.Document_id__c, 'canceled');
                 logger
                     .setEndpoint(result.endpoint)
                         .setRequestMethod(result.method)
@@ -94,21 +94,30 @@ public class ClicksignDocumentoUpdateService {
                         .setStatusCode(result.statusCode)
                         .setDurationMs(result.durationMs)
                         .setExecutedAt(result.executedAt)
-                        .setOperation(result.operation);
+                        .setSuccess(result.success)
+                        .setOperation('Cancelando documento na Clicksign');
                 
                 if(!result.success){
                     logger.setSuccess(false).doInsert();
                     return;
                 }
 
-                logger.setSuccess(true);
                     TriggerHandler.bypass('ClicksignsignDocumentoTriggerHandler');
                     update new ClicksignDocumento__c(
                         Id = documento.Id,
-                        Integrar__c = false
+                        Integrar__c = false,
+                        Status__c = 'canceled'
                     );
                     logger.setSuccess(true).doInsert();
                     TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
+
+                    TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
+                    update new ClicksignEnvelope__c(
+                        Id = documento.Envelope__c,
+                        Integrar__c = false,
+                        Fase__c = 'Cancelado'
+                    );
+                    TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
             }
             
         }

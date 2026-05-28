@@ -596,7 +596,7 @@ public with sharing class D4signRequest {
         req.setHeader('Content-Type', 'application/json');
         req.setBody(JSON.serialize(bodyWrapper));
 
-        return send(req, 'Criando signatário único na D4sign');
+        return send(req, 'Criando signatário na D4sign');
     }
 
 

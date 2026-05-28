@@ -27,7 +27,7 @@ public with sharing class ClicksignEnvelopeDAO {
                     Status__c,
                     Visualizado__c,
                     ContentDocumentId__c,
-                    EnviarEnvelope__c
+                    Integrar__c
                FROM ClicksignEnvelope__c
                WHERE Id = :ClicksignEnvelopeId
         ];
@@ -56,9 +56,21 @@ public with sharing class ClicksignEnvelopeDAO {
                     Status__c,
                     Visualizado__c,
                     ContentDocumentId__c,
-                    EnviarEnvelope__c
+                    Integrar__c
                FROM ClicksignEnvelope__c
                WHERE Id IN :ClicksignEnvelopeIds
+        ];
+    }
+
+
+    public List<ClicksignSignatario__c> getSignersByEnvelope(Id ClicksignEnvelopeId){
+        return [SELECT Id,
+                    Signer_id__c,
+                    Envelope__c,
+                    Group__c
+                FROM ClicksignSignatario__c
+                WHERE Signer_id__c != null AND Envelope__c = :ClicksignEnvelopeId
+                ORDER BY createddate
         ];
     }
 }

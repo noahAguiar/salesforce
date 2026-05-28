@@ -104,6 +104,9 @@ public class D4signDocumentUpdateService {
                 );
 
                 logger
+                    .setIntegrationName('D4sign')
+                    .setClass('D4signDocumentUpdateService')
+                    .setApexMethod('integrateD4signDocument')
                     .setEndpoint(result.endpoint)
                     .setRequestMethod(result.method)
                     .setRequest(result.request != null ? result.request.getBody() : null)
@@ -139,6 +142,9 @@ public class D4signDocumentUpdateService {
                 );
 
                 logger
+                    .setIntegrationName('D4sign')
+                    .setClass('D4signDocumentUpdateService')
+                    .setApexMethod('integrateD4signDocument')
                     .setEndpoint(result.endpoint)
                     .setRequestMethod(result.method)
                     .setRequest(result.request != null ? result.request.getBody() : null)

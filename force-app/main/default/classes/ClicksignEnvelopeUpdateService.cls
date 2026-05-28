@@ -16,7 +16,7 @@ public class ClicksignEnvelopeUpdateService {
             /* =====================================================
                1 - CRIAR ENVELOPE NA CLICKSIGN
                ===================================================== */
-            if (String.isBlank(envelope.Envelope_id__c) && envelope.EnviarEnvelope__c) {
+            if (String.isBlank(envelope.Envelope_id__c) && envelope.Integrar__c) {
 
                 result = ClicksignRequest.postEnvelope(
                     envelope.Name,
@@ -68,8 +68,7 @@ public class ClicksignEnvelopeUpdateService {
                 TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
                 update new ClicksignEnvelope__c(
                     Id = envelope.Id,
-                    Envelope_id__c = envelopeExternalId,
-                    EnviarEnvelope__c = false
+                    Envelope_id__c = envelopeExternalId
                 );
                 TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
 
@@ -79,7 +78,12 @@ public class ClicksignEnvelopeUpdateService {
             /* =====================================================
                2 - ATUALIZAR ENVELOPE NA CLICKSIGN
                ===================================================== */
-            else if (envelope.AtivarEnvelope__c) {
+            else if (envelope.AtivarEnvelope__c && envelope.integrar__c) {
+
+                List<ClicksignSignatario__c> signatarios =
+                    ClicksignEnvelopeDAO.getInstance().getSignersByEnvelope(clicksignEnvelopeId);
+
+                String SignerId = signatarios[0].signer_Id__c;
 
                 result = ClicksignRequest.patchEnvelope(
                     envelope.Envelope_id__c,
@@ -90,7 +94,7 @@ public class ClicksignEnvelopeUpdateService {
                     envelope.Auto_close__c,
                     envelope.Remind_interval__c,
                     envelope.Block_after_refusal__c,
-                    envelope.Status__c,
+                    'running',
                     pastaId
                 );
 
@@ -118,7 +122,7 @@ public class ClicksignEnvelopeUpdateService {
                 // SE ATIVOU COM SUCESSO, CRIAR NOTIFICAÇÃO
                 result2 = ClicksignRequest.postNotification(
                     envelope.envelope_id__c,
-                    ''
+                    SignerId
                 );
 
                 logger
