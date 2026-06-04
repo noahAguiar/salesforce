@@ -6,13 +6,16 @@ public with sharing class ClicksignEnvelopeQueueableIntegration implements Queue
     }
 
     public void execute(QueueableContext qc) {
-        if (envelopeIds.isEmpty()) return;
-        for (Id envelopeId : envelopeIds) {
-            try {
-                ClicksignEnvelopeUpdateService.integrateClicksignEnvelope(envelopeId);
-            } catch (Exception e) {
-                System.debug(LoggingLevel.ERROR, 'Falha integrando Envelope ' + envelopeId + ': ' + e.getMessage());
-            }
+        
+        Id currentId = envelopeIds.remove(0);
+        try {
+            ClicksignEnvelopeUpdateService.integrateClicksignEnvelope(currentId);
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Falha integrando Envelope ' + currentId + ': ' + e.getMessage());
+        }
+
+        if(!envelopeIds.isEmpty()){
+            System.enqueueJob(new ClicksignEnvelopeQueueableIntegration(envelopeIds));
         }
     }
 }

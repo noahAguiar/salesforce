@@ -6,13 +6,14 @@ public with sharing class ClicksignDocumentoQueueableIntegration implements Queu
     }
 
     public void execute(QueueableContext qc) {
-        if (documentoIds.isEmpty()) return;
-        for (Id documentoId : documentoIds) {
-            try {
-                ClicksigndocumentoUpdateService.integrateClicksignDocumento(documentoId);
-            } catch (Exception e) {
-                System.debug(LoggingLevel.ERROR, 'Falha integrando Documento ' + documentoId + ': ' + e.getMessage());
-            }
+        Id currentId = documentoIds.remove(0);
+        try {
+            ClicksignDocumentoUpdateService.integrateClicksignDocumento(currentId);
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Falha integrando Documento ' + currentId + ': ' + e.getMessage());
+        }
+        if(!documentoIds.isEmpty()){
+            System.enqueueJob(new ClicksignDocumentoQueueableIntegration(DocumentoIds));
         }
     }
 }

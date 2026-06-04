@@ -6,13 +6,16 @@ public with sharing class D4signSignerQueueableIntegration implements Queueable,
     }
 
     public void execute(QueueableContext qc) {
-        if (SignerIds.isEmpty()) return;
-        for (Id SignerId : SignerIds) {
-            try {
-                D4signSignerUpdateService.integrateD4signSigner(SignerId);
-            } catch (Exception e) {
-                System.debug(LoggingLevel.ERROR, 'Falha integrando Signatário ' + SignerId + ': ' + e.getMessage());
-            }
+
+        Id currentId = SignerIds.remove(0);
+        try {
+            D4signSignerUpdateService.integrateD4signSigner(currentId);
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Falha integrando Signatário ' + currentId + ': ' + e.getMessage());
         }
+        if(!SignerIds.isEmpty()){
+            System.enqueueJob(new D4signSignerQueueableIntegration(SignerIds));
+        }
+
     }
 }

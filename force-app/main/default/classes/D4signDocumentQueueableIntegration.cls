@@ -6,13 +6,15 @@ public with sharing class D4signDocumentQueueableIntegration implements Queueabl
     }
 
     public void execute(QueueableContext qc) {
-        if (documentIds.isEmpty()) return;
-        for (Id documentId : documentIds) {
-            try {
-                D4signDocumentUpdateService.integrateD4signDocument(documentId);
-            } catch (Exception e) {
-                System.debug(LoggingLevel.ERROR, 'Falha integrando Documento ' + documentId + ': ' + e.getMessage());
-            }
+        
+        Id currentId = documentIds.remove(0);
+        try {
+            D4signDocumentUpdateService.integrateD4signDocument(currentId);
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Falha integrando Documento ' + currentId + ': ' + e.getMessage());
+        }
+        if(!documentIds.isEmpty()){
+            System.enqueueJob(new D4signDocumentQueueableIntegration(documentIds));
         }
     }
 }
