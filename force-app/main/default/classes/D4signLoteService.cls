@@ -11,7 +11,7 @@ public with sharing class D4signLoteService {
             binaries.add(new D4signBinaryFile__c(
                 Name = 'Documento Teste ' + Datetime.now().getTime() + '_' + i,
                 AdicionarAnexo__c = true,
-                ContentDocumentId__c = '069bm00000KGwHRAA1',
+                ContentDocumentId__c = '069bm00000KLOLaAAP',
                 mimeType__c = 'application/pdf'
             ));
         }
@@ -43,7 +43,7 @@ public with sharing class D4signLoteService {
         for (D4signBinaryFile__c bin : binaries) {
 
             signers.add(new D4signSigner__c(
-                Name = 'Signatário ' + i,
+                Name = 'Signatário Teste',
                 D4sign_sms_number__c = '16996420887',
                 D4signAct__c = '1',
                 D4signEmail__c = 'email' + i + '@teste.com',
