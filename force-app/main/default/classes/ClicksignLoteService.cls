@@ -85,7 +85,7 @@ public with sharing class ClicksignLoteService {
         for (ClicksignEnvelope__c env : envelopes) {
 
             signers.add(new ClicksignSignatario__c(
-                Name = 'Signatário ' + i,
+                Name = 'Signatário Teste',
                 Integrar__c = true,
                 Envelope__c = env.Id,
                 Role__c = 'sign',
