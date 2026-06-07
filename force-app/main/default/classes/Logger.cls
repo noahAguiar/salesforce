@@ -6,145 +6,79 @@ public with sharing class Logger {
 
     public Logger() {
         this.log = new IntegrationLog__c();
+        this.logs = new List<IntegrationLog__c>();
     }
 
+    // =============================
+    // SETTERS (mantidos iguais)
+    // =============================
 
-    // D4SIGN
-    public Logger setD4signDocument(Id d4signDocumentId) {
-        this.log.D4signDocument__c = d4signDocumentId;
+    public Logger setClicksignEnvelope(Id id) { this.log.ClicksignEnvelope__c = id; return this; }
+    public Logger setClicksignDocumento(Id id) { this.log.ClicksignDocumento__c = id; return this; }
+    public Logger setClicksignSignatario(Id id){ this.log.ClicksignSignatario__c = id; return this; }
+
+    public Logger setIntegrationName(String v) { this.log.IntegrationName__c = v; return this; }
+    public Logger setOperation(String v) { this.log.Operation__c = v; return this; }
+    public Logger setDurationMs(Long v) {this.log.durationMs__c = v; return this;}
+    public Logger setExecutedAt(Datetime v) {this.log.executedAt__c = v; return this;}
+    public Logger setClass(String v) { this.log.ApexClass__c = v; return this; }
+    public Logger setApexMethod(String v) { this.log.ApexMethod__c = v; return this; }
+    public Logger setEndpoint(String v) { this.log.Endpoint__c = v; return this; }
+    public Logger setRequestMethod(String v) { this.log.method__c = v; return this; }
+    public Logger setSuccess(Boolean v) { this.log.success__c = v; return this; }
+    public Logger setStatusCode(Integer v) { this.log.statusCode__c = v; return this; }
+
+    public Logger setMessage(String v) {
+        this.log.errorMessage__c = truncate(v);
         return this;
     }
 
-    public Logger setD4signSigner(Id d4signSignerId) {
-        this.log.D4signSigner__c = d4signSignerId;
+    public Logger setRequest(String v) {
+        this.log.requestBody__c = truncate(v);
         return this;
     }
 
-    public Logger setD4signBinaryFile(Id d4signBinaryFileId) {
-        this.log.D4signBinaryFile__c = d4signBinaryFileId;
+    public Logger setResponse(String v) {
+        this.log.responseBody__c = truncate(v);
         return this;
     }
 
-
-
-    // CLICKSIGN
-    public Logger setClicksignEnvelope(Id clicksignEnvelopeId) {
-        this.log.ClicksignEnvelope__c = clicksignEnvelopeId;
+    public Logger setexceptionStackTrace(String v) {
+        this.log.exceptionStackTrace__c = truncate(v);
         return this;
     }
 
-    public Logger setClicksignDocumento(Id clicksignDocumentoId) {
-        this.log.ClicksignDocumento__c = clicksignDocumentoId;
-        return this;
+    private String truncate(String value) {
+        if (String.isBlank(value)) return null;
+        return value.length() > 32768 ? value.substring(0, 32767) : value;
     }
 
-    public Logger setClicksignSignatario(Id clicksignSignatarioId){
-        this.log.ClicksignSignatario__c = clicksignSignatarioId;
-        return this;
-    }
-
-
-
-    // GENERIC
-    public Logger setClass(String className) {
-        this.log.ApexClass__c = className;
-        return this;
-    }
-    
-    public Logger setApexMethod(String apexMethod) {
-        this.log.ApexMethod__c = apexMethod;
-        return this;
-    }
-
-    public Logger setEndpoint(String endpoint) {
-        this.log.Endpoint__c = endpoint;
-        return this;
-    }
-
-    public Logger setRequestMethod(String method) {
-        this.log.method__c = method;
-        return this;
-    }
-
-    public Logger setSuccess(Boolean success) {
-        this.log.success__c = success;
-        return this;
-    }
-
-    public Logger setStatusCode(Integer statusCode) {
-        this.log.statusCode__c = statusCode;
-        return this;
-    }
-
-    public Logger setMessage(String message) {
-        this.log.errorMessage__c = message.length() > 32768 ? message.substring(0, 32767) : message;
-        return this;
-    }
-
-    public Logger setRequest(String request) {
-        this.log.requestBody__c = request.length() > 32768 ? request.substring(0, 32767) : request;
-        return this;
-    }
-
-    public Logger setResponse(String response) {
-
-        if (String.isBlank(response)) {
-            this.log.responseBody__c = null;
-            return this;
-        }
-
-        this.log.responseBody__c =
-            response.length() > 32768
-                ? response.substring(0, 32767)
-                : response;
-
-        return this;
-    }
-
-    public Logger setTimeoutMs(Integer timeoutMs) {
-        this.log.timeoutMs__c = timeoutMs;
-        return this;
-    }
-
-    public Logger setExecutedAt(Datetime executedAt) {
-        this.log.executedAt__c = executedAt;
-        return this;
-    }
-
-    public Logger setDurationMs(Long durationMs) {
-        this.log.durationMs__c = durationMs;
-        return this;
-    }
-
-    public Logger setIntegrationName(String integrationName) {
-        this.log.integrationName__c = integrationName;
-        return this;
-    }
-
-    public Logger setOperation(String operation) {
-        this.log.operation__c = operation;
-        return this;
-    }
-
-    public Logger setexceptionStackTrace(String exceptionStackTrace) {
-        this.log.exceptionStackTrace__c = exceptionStackTrace.length() > 32768 ? exceptionStackTrace.substring(0, 32767) : exceptionStackTrace;
-        return this;
-    }
+    // =============================
+    // CORE
+    // =============================
 
     public Logger add() {
-        if (this.logs == null) {
-            this.logs = new List<IntegrationLog__c>();
+        if (this.log != null) {
+            logs.add(this.log);
         }
-        this.logs.add(this.log);
         this.log = new IntegrationLog__c();
         return this;
     }
 
     public void doInsert() {
-        if (this.logs != null && !this.logs.isEmpty()) {
-            insert this.logs;
-            return;
+
+        // garante que não perde último log
+        if (this.log != null &&
+            (this.log.integrationName__c != null ||
+             this.log.errorMessage__c != null ||
+             this.log.Endpoint__c != null)) {
+
+            logs.add(this.log);
         }
-        insert this.log;
+
+        if (!logs.isEmpty()) {
+            Database.insert(logs, false); // não quebra transação
+        }
     }
+
 }

@@ -1,174 +1,162 @@
 public class ClicksignEnvelopeUpdateService {
 
-    public static void integrateClicksignEnvelope(Id clicksignEnvelopeId) {
+    public static void integrateClicksignEnvelopes(List<ClicksignEnvelope__c> envelopes) {
 
         Logger logger = new Logger();
+        List<ClicksignEnvelope__c> updates = new List<ClicksignEnvelope__c>();
 
-        ClicksignEnvelope__c envelope =
-            ClicksignEnvelopeDAO.getInstance().getById(clicksignEnvelopeId);
+        for (ClicksignEnvelope__c envelope : envelopes) {
 
-        try {
-            CalloutDTO result;
-            CalloutDTO result2;
+            try {
 
-            String pastaId = ( envelope.pasta__c != null? envelope.pasta__r.Folder_Id__c : '');
+                CalloutDTO result;
+                CalloutDTO result2;
 
-            /* =====================================================
-               1 - CRIAR ENVELOPE NA CLICKSIGN
-               ===================================================== */
-            if (String.isBlank(envelope.Envelope_id__c) && envelope.Integrar__c) {
+                String pastaId = (envelope.Pasta__r != null
+                    ? envelope.Pasta__r.Folder_Id__c
+                    : null);
 
-                result = ClicksignRequest.postEnvelope(
-                    envelope.Name,
-                    envelope.Default_subject__c,
-                    envelope.Default_message__c,
-                    envelope.Locale__c,
-                    envelope.Auto_close__c,
-                    envelope.Remind_interval__c,
-                    envelope.Block_after_refusal__c,
-                    pastaId
-                );
+                // ======================================
+                // CRIAR ENVELOPE
+                // ======================================
+                if (String.isBlank(envelope.Envelope_id__c) && envelope.Integrar__c) {
 
-                logger
-                    .setIntegrationName('Clicksign')
-                    .setClass('ClicksignEnvelopeUpdateService')
-                    .setApexMethod('integrateClicksignEnvelope')
-                    .setClicksignEnvelope(clicksignEnvelopeId)
-                    .setEndpoint(result.endpoint)
-                    .setRequestMethod(result.method)
-                    .setRequest(result.request != null ? result.request.getBody() : null)
-                    .setResponse(result.responseBody)
-                    .setStatusCode(result.statusCode)
-                    .setDurationMs(result.durationMs)
-                    .setExecutedAt(result.executedAt)
-                    .setOperation(result.operation)
-                    .setSuccess(result.success)
-                    .add();
-
-                if (!result.success) {
-                    logger.doInsert();
-                    return;
-                }
-
-                // Parse da resposta
-                Map<String, Object> fullResponse =
-                    (Map<String, Object>) JSON.deserializeUntyped(result.responseBody);
-
-                Map<String, Object> data =
-                    (Map<String, Object>) fullResponse.get('data');
-
-                String envelopeExternalId = (String) data.get('id');
-
-                if (String.isBlank(envelopeExternalId)) {
-                    throw new CalloutException(
-                        'ID do envelope não retornado pela Clicksign'
+                    result = ClicksignRequest.postEnvelope(
+                        envelope.Name,
+                        envelope.Default_subject__c,
+                        envelope.Default_message__c,
+                        envelope.Locale__c,
+                        envelope.Auto_close__c,
+                        envelope.Remind_interval__c,
+                        envelope.Block_after_refusal__c,
+                        pastaId
                     );
+
+                    logger
+                        .setIntegrationName('Clicksign')
+                        .setClass('ClicksignEnvelopeUpdateService')
+                        .setApexMethod('integrateClicksignEnvelope')
+                        .setClicksignEnvelope(envelope.id)
+                        .setEndpoint(result.endpoint)
+                        .setRequestMethod(result.method)
+                        .setRequest(result.request != null ? result.request.getBody() : null)
+                        .setResponse(result.responseBody)
+                        .setStatusCode(result.statusCode)
+                        .setDurationMs(result.durationMs)
+                        .setExecutedAt(result.executedAt)
+                        .setOperation(result.operation)
+                        .setSuccess(result.success)
+                        .add();
+
+                    if (!result.success) continue;
+
+                    Map<String, Object> res =
+                        (Map<String, Object>) JSON.deserializeUntyped(result.responseBody);
+
+                    String externalId =
+                        (String) ((Map<String, Object>) res.get('data')).get('id');
+
+                    if (!String.isBlank(externalId)) {
+                        updates.add(new ClicksignEnvelope__c(
+                            Id = envelope.Id,
+                            Envelope_id__c = externalId
+                        ));
+                    }
                 }
 
-                TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
-                update new ClicksignEnvelope__c(
-                    Id = envelope.Id,
-                    Envelope_id__c = envelopeExternalId
-                );
-                TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
+                // ======================================
+                // ATIVAR ENVELOPE
+                // ======================================
+                else if (envelope.AtivarEnvelope__c && envelope.Integrar__c) {
 
-                logger.doInsert();
-            }
+                    result = ClicksignRequest.patchEnvelope(
+                        envelope.Envelope_id__c,
+                        envelope.Name,
+                        envelope.Default_subject__c,
+                        envelope.Default_message__c,
+                        envelope.Locale__c,
+                        envelope.Auto_close__c,
+                        envelope.Remind_interval__c,
+                        envelope.Block_after_refusal__c,
+                        'running',
+                        pastaId
+                    );
 
-            /* =====================================================
-               2 - ATUALIZAR ENVELOPE NA CLICKSIGN
-               ===================================================== */
-            else if (envelope.AtivarEnvelope__c && envelope.integrar__c) {
+                    logger
+                        .setIntegrationName('Clicksign')
+                        .setClass('ClicksignEnvelopeUpdateService')
+                        .setApexMethod('integrateClicksignEnvelope')
+                        .setClicksignEnvelope(envelope.id)
+                        .setEndpoint(result.endpoint)
+                        .setRequestMethod(result.method)
+                        .setRequest(result.request != null ? result.request.getBody() : null)
+                        .setResponse(result.responseBody)
+                        .setStatusCode(result.statusCode)
+                        .setDurationMs(result.durationMs)
+                        .setExecutedAt(result.executedAt)
+                        .setOperation(result.operation)
+                        .setSuccess(result.success)
+                        .add();
 
-                List<ClicksignSignatario__c> signatarios =
-                    ClicksignEnvelopeDAO.getInstance().getSignersByEnvelope(clicksignEnvelopeId);
+                    if (!result.success) continue;
 
-                String SignerId = signatarios[0].signer_Id__c;
+                    updates.add(new ClicksignEnvelope__c(
+                        Id = envelope.Id,
+                        Status__c = 'running',
+                        Fase__c = 'Aguardando signatários'
+                    ));
 
-                result = ClicksignRequest.patchEnvelope(
-                    envelope.Envelope_id__c,
-                    envelope.Name,
-                    envelope.Default_subject__c,
-                    envelope.Default_message__c,
-                    envelope.Locale__c,
-                    envelope.Auto_close__c,
-                    envelope.Remind_interval__c,
-                    envelope.Block_after_refusal__c,
-                    'running',
-                    pastaId
-                );
+                    // notificação
+                    List<ClicksignSignatario__c> signers =
+                        ClicksignEnvelopeDAO.getInstance().getSignersByEnvelope(envelope.Id);
+
+                    if (!signers.isEmpty()) {
+
+                        result2 = ClicksignRequest.postNotification(
+                            envelope.Envelope_id__c,
+                            signers[0].Signer_id__c
+                        );
+
+                        logger
+                            .setIntegrationName('Clicksign')
+                            .setOperation('Notificação')
+                            .setClass('ClicksignEnvelopeUpdateService')
+                            .setApexMethod('integrateClicksignEnvelopes')
+                            .setClicksignEnvelope(envelope.Id)
+                            .setEndpoint(result2.endpoint)
+                            .setRequestMethod(result2.method)
+                            .setResponse(result2.responseBody)
+                            .setStatusCode(result2.statusCode)
+                            .setDurationMs(result2.durationMs)
+                            .setExecutedAt(result2.executedAt)
+                            .setSuccess(result2.success)
+                            .add();
+                    }
+                }
+
+            } catch (Exception e) {
 
                 logger
                     .setIntegrationName('Clicksign')
+                    .setOperation('Erro')
                     .setClass('ClicksignEnvelopeUpdateService')
-                    .setApexMethod('integrateClicksignEnvelope')
-                    .setClicksignEnvelope(clicksignEnvelopeId)
-                    .setEndpoint(result.endpoint)
-                    .setRequestMethod(result.method)
-                    .setRequest(result.request != null ? result.request.getBody() : null)
-                    .setResponse(result.responseBody)
-                    .setStatusCode(result.statusCode)
-                    .setDurationMs(result.durationMs)
-                    .setExecutedAt(result.executedAt)
-                    .setOperation(result.operation)
-                    .setSuccess(result.success)
+                    .setApexMethod('integrateClicksignEnvelopes')
+                    .setClicksignEnvelope(envelope.Id)
+                    .setSuccess(false)
+                    .setMessage(e.getMessage())
+                    .setexceptionStackTrace(e.getStackTraceString())
                     .add();
-
-                if (!result.success) {
-                    logger.doInsert();
-                    return;
-                }
-
-                // SE ATIVOU COM SUCESSO, CRIAR NOTIFICAÇÃO
-                result2 = ClicksignRequest.postNotification(
-                    envelope.envelope_id__c,
-                    SignerId
-                );
-
-                logger
-                    .setIntegrationName('Clicksign')
-                    .setClass('ClicksignEnvelopeUpdateService')
-                    .setApexMethod('integrateClicksignEnvelope')
-                    .setClicksignEnvelope(clicksignEnvelopeId)
-                    .setEndpoint(result2.endpoint)
-                    .setRequestMethod(result2.method)
-                    .setRequest(result2.request != null ? result2.request.getBody() : null)
-                    .setResponse(result2.responseBody)
-                    .setStatusCode(result2.statusCode)
-                    .setDurationMs(result2.durationMs)
-                    .setExecutedAt(result2.executedAt)
-                    .setOperation(result2.operation)
-                    .setSuccess(result2.success)
-                    .add();
-
-                if(!result2.success){
-                    logger.doInsert();
-                    return;
-                }
-
-                TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
-                update new ClicksignEnvelope__c(
-                    Id = envelope.Id,
-                    Status__c = 'running',
-                    Fase__c = 'Aguardando signatários'
-                );
-                TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
-
-                logger.doInsert();
-
-
             }
         }
-        catch (Exception e) {
-            logger
-                .setIntegrationName('Clicksign')
-                .setClass('ClicksignEnvelopeUpdateService')
-                .setApexMethod('integrateClicksignEnvelope')
-                .setClicksignEnvelope(clicksignEnvelopeId)
-                .setSuccess(false)
-                .setMessage(e.getMessage())
-                .setexceptionStackTrace(e.getStackTraceString())
-                .doInsert();
+
+        // DML único (bypass trigger)
+        if (!updates.isEmpty()) {
+            TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
+            update updates;
+            TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
         }
+
+        // INSERT DO LOGGER (SEMPRE RODA)
+        logger.doInsert();
     }
 }
