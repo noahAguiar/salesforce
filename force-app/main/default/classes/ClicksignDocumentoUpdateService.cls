@@ -1,93 +1,52 @@
 public class ClicksignDocumentoUpdateService {
-    public static void integrateClicksignDocumento(Id clicksignDocumentoId) {
+
+    public static void integrateClicksignDocumentos(List<ClicksignDocumento__c> documentos) {
+
         Logger logger = new Logger();
-        logger
-            .setIntegrationName('Clicksign')
-            .setClass('ClicksignDocumentoUpdateService')
-            .setApexMethod('integrateClicksignDocumento')
-            .setClicksignDocumento(clicksignDocumentoId);
 
-        ClicksignDocumento__c documento = 
-            ClicksignDocumentoDAO.getInstance().getById(clicksignDocumentoId);
+        List<ClicksignDocumento__c> docUpdates = new List<ClicksignDocumento__c>();
+        List<ClicksignEnvelope__c> envUpdates = new List<ClicksignEnvelope__c>();
 
-        try{
-            CalloutDTO result;
-            
+        for (ClicksignDocumento__c documento : documentos){
 
-            /* =====================================================
-               1 - CRIAR DOCUMENTO NA CLICKSIGN
-               ===================================================== */
-            if(String.IsBlank(documento.ContentDocumentId__c) || documento.Integrar__c == false){
-                return;
-            }
+            try {
 
-            if (String.IsBlank(documento.Document_id__c)){
+                CalloutDTO result;
 
-                String base64 = getBase64FromDocument(documento.ContentDocumentId__c);
-                // String que vem do campo (JSON)
-                Map<String, Object> metadata = new Map<String, Object>();
-
-                if (String.isNotBlank(documento.Metadata__c)) {
-                    metadata = (Map<String, Object>)
-                        JSON.deserializeUntyped(documento.Metadata__c);
+                // ======================================
+                // VALIDAÇÃO INICIAL
+                // ======================================
+                if (String.isBlank(documento.ContentDocumentId__c) || !documento.Integrar__c) {
+                    continue;
                 }
 
-                // Chamada do método
-                result = ClicksignRequest.postDocument(
-                    documento.Envelope__r.Envelope_id__c,
-                    documento.Name,
-                    base64,
-                    metadata
-                );
+                // ======================================
+                // CRIAR DOCUMENTO
+                // ======================================
+                if (String.isBlank(documento.Document_id__c)) {
 
-                logger
-                    .setEndpoint(result.endpoint)
-                        .setRequestMethod(result.method)
-                        .setRequest(result.request != null ? result.request.getBody() : null)
-                        .setResponse(result.responseBody)
-                        .setStatusCode(result.statusCode)
-                        .setDurationMs(result.durationMs)
-                        .setExecutedAt(result.executedAt)
-                        .setOperation(result.operation);
-                
-                if(!result.success){
-                    logger.setSuccess(false).doInsert();
-                    return;
-                }
+                    String base64 = getBase64FromDocument(documento.ContentDocumentId__c);
 
-                // Parse da resposta
-                Map<String, Object> fullResponse =
-                    (Map<String, Object>) JSON.deserializeUntyped(result.responseBody);
+                    Map<String, Object> metadata = new Map<String, Object>();
+                    if (String.isNotBlank(documento.Metadata__c)) {
+                        metadata = (Map<String, Object>)
+                            JSON.deserializeUntyped(documento.Metadata__c);
+                    }
 
-                Map<String, Object> data =
-                    (Map<String, Object>) fullResponse.get('data');
-
-                String documentoExternalId = (String) data.get('id');
-
-                if (String.isBlank(documentoExternalId)) {
-                    throw new CalloutException(
-                        'ID do documento não retornado pela Clicksign'
+                    result = ClicksignRequest.postDocument(
+                        documento.Envelope__r.Envelope_id__c,
+                        documento.Name,
+                        base64,
+                        metadata
                     );
-                }
 
-                TriggerHandler.bypass('ClicksignDocumentoTriggerHandler');
-                update new ClicksignDocumento__c(
-                    Id = documento.Id,
-                    Document_id__c = documentoExternalId
-                );
-                logger.setSuccess(true).doInsert();
-                TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
-            }
-
-
-            /* =====================================================
-               2 - ATUALIZAR DOCUMENTO NA CLICKSIGN
-               ===================================================== */
-
-            else if (documento.CancelarDocumento__c){
-                result = ClicksignRequest.patchDocument(documento.Envelope__r.Envelope_id__c, documento.Document_id__c, 'canceled');
-                logger
-                    .setEndpoint(result.endpoint)
+                    logger
+                        .setIntegrationName('Clicksign')
+                        .setOperation('Criando documento')
+                        .setClass('ClicksignDocumentoUpdateService')
+                        .setApexMethod('integrateClicksignDocumentos')
+                        .setClicksignDocumento(documento.Id)
+                        .setEndpoint(result.endpoint)
                         .setRequestMethod(result.method)
                         .setRequest(result.request != null ? result.request.getBody() : null)
                         .setResponse(result.responseBody)
@@ -95,45 +54,113 @@ public class ClicksignDocumentoUpdateService {
                         .setDurationMs(result.durationMs)
                         .setExecutedAt(result.executedAt)
                         .setSuccess(result.success)
-                        .setOperation('Cancelando documento na Clicksign');
-                
-                if(!result.success){
-                    logger.setSuccess(false).doInsert();
-                    return;
+                        .add();
+
+                    if (!result.success) continue;
+
+                    Map<String, Object> res =
+                        (Map<String, Object>) JSON.deserializeUntyped(result.responseBody);
+
+                    String externalId =
+                        (String) ((Map<String, Object>) res.get('data')).get('id');
+
+                    if (String.isBlank(externalId)) {
+                        throw new CalloutException('ID do documento não retornado');
+                    }
+
+                    docUpdates.add(new ClicksignDocumento__c(
+                        Id = documento.Id,
+                        Document_id__c = externalId
+                    ));
                 }
 
-                    TriggerHandler.bypass('ClicksignsignDocumentoTriggerHandler');
-                    update new ClicksignDocumento__c(
+                // ======================================
+                // CANCELAR DOCUMENTO
+                // ======================================
+                else if (documento.CancelarDocumento__c) {
+
+                    result = ClicksignRequest.patchDocument(
+                        documento.Envelope__r.Envelope_id__c,
+                        documento.Document_id__c,
+                        'canceled'
+                    );
+
+                    logger
+                        .setIntegrationName('Clicksign')
+                        .setOperation('Cancelando documento')
+                        .setClass('ClicksignDocumentoUpdateService')
+                        .setApexMethod('integrateClicksignDocumentos')
+                        .setClicksignDocumento(documento.Id)
+                        .setEndpoint(result.endpoint)
+                        .setRequestMethod(result.method)
+                        .setResponse(result.responseBody)
+                        .setStatusCode(result.statusCode)
+                        .setDurationMs(result.durationMs)
+                        .setExecutedAt(result.executedAt)
+                        .setSuccess(result.success)
+                        .add();
+
+                    if (!result.success) continue;
+
+                    // update documento
+                    docUpdates.add(new ClicksignDocumento__c(
                         Id = documento.Id,
                         Integrar__c = false,
                         Status__c = 'canceled'
-                    );
-                    logger.setSuccess(true).doInsert();
-                    TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
+                    ));
 
-                    TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
-                    update new ClicksignEnvelope__c(
+                    // update envelope
+                    envUpdates.add(new ClicksignEnvelope__c(
                         Id = documento.Envelope__c,
                         Integrar__c = false,
                         Fase__c = 'Cancelado'
-                    );
-                    TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
+                    ));
+                }
+
+            } catch (Exception e) {
+
+                logger
+                    .setIntegrationName('Clicksign')
+                    .setOperation('Erro documento')
+                    .setClass('ClicksignDocumentoUpdateService')
+                    .setApexMethod('integrateClicksignDocumentos')
+                    .setClicksignDocumento(documento.Id)
+                    .setSuccess(false)
+                    .setMessage(e.getMessage())
+                    .setexceptionStackTrace(e.getStackTraceString())
+                    .add();
             }
-            
         }
-        catch (Exception e) {
-            logger
-                .setSuccess(false)
-                .setMessage(e.getMessage())
-                .setexceptionStackTrace(e.getStackTraceString())
-                .doInsert();
+
+        // ======================================
+        // DML ÚNICO - DOCUMENTOS
+        // ======================================
+        if (!docUpdates.isEmpty()) {
+            TriggerHandler.bypass('ClicksignDocumentoTriggerHandler');
+            update docUpdates;
+            TriggerHandler.clearBypass('ClicksignDocumentoTriggerHandler');
         }
+
+        // ======================================
+        // DML ÚNICO - ENVELOPES
+        // ======================================
+        if (!envUpdates.isEmpty()) {
+            TriggerHandler.bypass('ClicksignEnvelopeTriggerHandler');
+            update envUpdates;
+            TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
+        }
+
+        // ======================================
+        // LOGGER FINAL
+        // ======================================
+        logger.doInsert();
     }
 
-    // =====================================================
-    // Utilitários
-    // =====================================================
+    // ======================================
+    // UTIL
+    // ======================================
     private static String getBase64FromDocument(String contentDocumentId) {
+
         ContentVersion cv = [
             SELECT VersionData
             FROM ContentVersion
@@ -141,6 +168,7 @@ public class ClicksignDocumentoUpdateService {
             ORDER BY CreatedDate DESC
             LIMIT 1
         ];
+
         return EncodingUtil.base64Encode(cv.VersionData);
     }
 }
