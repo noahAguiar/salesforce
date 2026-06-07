@@ -18,7 +18,7 @@ public without sharing class ClicksignSignatarioTriggerHandler extends TriggerHa
         Set<Id> signatarioIds = new Set<Id>();
 
         for (ClicksignSignatario__c signatario : signatarios) {
-            if (signatario.Id != null) {
+            if (signatario.Id != null && signatario.integrar__c) {
                 signatarioIds.add(signatario.Id);
             }
         }

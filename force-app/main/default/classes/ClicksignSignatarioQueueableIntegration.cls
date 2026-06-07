@@ -4,29 +4,14 @@ public with sharing class ClicksignSignatarioQueueableIntegration
         private final List<Id> signatarioIds;
 
     public ClicksignSignatarioQueueableIntegration(List<Id> signatarioIds) {
-        this.signatarioIds = (signatarioIds == null) 
-            ? new List<Id>() 
-            : new List<Id>(signatarioIds);
+        this.signatarioIds = signatarioIds; 
     }
 
-    public void execute(QueueableContext qc) {
+    public void execute(QueueableContext context) {
 
-        if (signatarioIds.isEmpty()) return;
-        
-        // Pega só o primeiro
-        Id currentId = signatarioIds.remove(0);
+        List<ClicksignSignatario__c> signatarios =
+            ClicksignSignatarioDAO.getInstance().getByIds(new Set<Id>(signatarioIds));
 
-        try{
-            ClicksignSignatarioUpdateService.integrateClicksignSignatario(currentId);
-        } catch (Exception e){
-            System.debug(LoggingLevel.ERROR, 'Falha integrando Signatario ' + currentId + ': ' + e.getMessage());
-        }
-
-        // Se ainda tem itens, enfileira novamente (CHAIN)
-        if(!signatarioIds.isEmpty()){
-            System.enqueueJob(
-                new ClicksignSignatarioQueueableIntegration(signatarioIds)
-            );
-        }
+        ClicksignSignatarioUpdateService.integrateClicksignSignatarios(signatarios);
     }
 }
