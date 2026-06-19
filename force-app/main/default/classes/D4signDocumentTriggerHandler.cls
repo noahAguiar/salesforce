@@ -18,7 +18,7 @@ public without sharing class D4signDocumentTriggerHandler extends TriggerHandler
         Set<Id> documentIds = new Set<Id>();
 
         for (D4signDocument__c document : documents) {
-            if (document.Id != null) {
+            if (document.Id != null && document.integrar__c) {
                 documentIds.add(document.Id);
             }
         }
@@ -32,27 +32,3 @@ public without sharing class D4signDocumentTriggerHandler extends TriggerHandler
         }
     }
 }
-
-// public without sharing class D4signDocumentTriggerHandler extends TriggerHandler {
-
-//     public override void afterInsert() {
-//         publishD4signDocumentIntegrate();
-//     }
-
-//     public override void afterUpdate() {
-//         publishD4signDocumentIntegrate();
-//     }
-
-//     public static void publishD4signDocumentIntegrate() {
-//         List<D4signIntegration__e> events = new List<D4signIntegration__e>();
-//         for (D4signDocument__c D4signDocument : (List<D4signDocument__c>) Trigger.new) {
-//             D4signIntegration__e event = new D4signIntegration__e(
-//                 D4signDocument__c = D4signDocument.Id
-//             );
-//             events.add(event);
-//         }
-//         if (events.size() > 0) {
-//             EventBus.publish(events);
-//         }
-//     }  
-// }

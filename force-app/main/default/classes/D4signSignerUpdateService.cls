@@ -1,169 +1,182 @@
-public class D4signsignerUpdateService {
+public class D4signSignerUpdateService {
 
-    public static void integrateD4signSigner(Id d4signSignerId) {
+    public static void integrateD4signSigners(List<D4signSigner__c> signers) {
 
-        Logger logger = new Logger()
-            .setIntegrationName('D4sign')
-            .setClass('D4signSignerUpdateService')
-            .setApexMethod('integrateD4signSigner')
-            .setD4signSigner(d4signSignerId);
+        Logger logger = new Logger();
+        List<D4signSigner__c> updates = new List<D4signSigner__c>();
 
-        D4signSigner__c signer = D4signSignerDAO.getInstance().getById(d4signSignerId);
-        
-        try {    
+        for (D4signSigner__c signer : signers) {
 
-            CalloutDTO result;
+            try {    
 
-            // =====================================================
-            // 1 - ADICIONAR SIGNATÁRIO
-            // =====================================================
-            if (signer.D4sign_key_signer__c == null && signer.Integrar__c) { // se o campo de chave do signatário estiver vazio, significa que ele ainda não foi criado na D4Sign, então chama o endpoint de criação de signatário
-                String documentId = signer.documentId__c;
+                CalloutDTO result;
 
-                Map<String, String> signerPayload = toD4signPayload(signer);
+                // ======================================
+                // 1 - CRIAR SIGNATÁRIO
+                // ======================================
+                if (signer.D4sign_key_signer__c == null && signer.Integrar__c) {
 
-                result = D4signRequest.postSingleSigner(documentId, signerPayload);
+                    Map<String, String> payload = toD4signPayload(signer);
 
-                logger
-                    .setEndpoint(result.endpoint)
-                    .setRequestMethod(result.method)
-                    .setRequest(result.request != null ? result.request.getBody() : null)
-                    .setResponse(result.responseBody)
-                    .setStatusCode(result.statusCode)
-                    .setDurationMs(result.durationMs)
-                    .setExecutedAt(result.executedAt)
-                    .setOperation(result.operation);
+                    result = D4signRequest.postSingleSigner(
+                        signer.documentId__c,
+                        payload
+                    );
 
-                if (result.success) {
-                    // Parse do JSON
-                    Map<String, Object> fullResponse =
+                    logger
+                        .setIntegrationName('D4sign')
+                        .setOperation('Criar signatário')
+                        .setClass('D4signSignerUpdateService')
+                        .setApexMethod('integrateD4signSigners')
+                        .setD4signSigner(signer.Id)
+                        .setEndpoint(result.endpoint)
+                        .setRequestMethod(result.method)
+                        .setRequest(result.request != null ? result.request.getBody() : null)
+                        .setResponse(result.responseBody)
+                        .setStatusCode(result.statusCode)
+                        .setDurationMs(result.durationMs)
+                        .setExecutedAt(result.executedAt)
+                        .setSuccess(result.success)
+                        .add();
+
+                    if (!result.success) continue;
+
+                    Map<String, Object> full =
                         (Map<String, Object>) JSON.deserializeUntyped(result.responseBody);
 
-                    // message é uma LISTA
                     List<Object> messageList =
-                        (List<Object>) fullResponse.get('message');
+                        (List<Object>) full.get('message');
 
                     if (messageList == null || messageList.isEmpty()) {
-                        throw new CalloutException('Lista message veio vazia da D4Sign');
+                        throw new CalloutException('Lista message vazia na D4Sign');
                     }
 
-                    // Primeiro item da lista
                     Map<String, Object> data =
                         (Map<String, Object>) messageList[0];
 
                     String signerKey = (String) data.get('key_signer');
 
                     if (String.isBlank(signerKey)) {
-                        throw new CalloutException('Chave do signatário não retornada pela D4Sign');
+                        throw new CalloutException('key_signer não retornado');
                     }
 
-                    TriggerHandler.bypass('D4signSignerTriggerHandler');
-                    update new D4signSigner__c(
+                    updates.add(new D4signSigner__c(
                         Id = signer.Id,
                         D4sign_key_signer__c = signerKey,
                         D4signEmailBefore__c = signer.D4signEmail__c
-                    );
-                    TriggerHandler.clearBypass('D4signSignerTriggerHandler');
-
-                    logger
-                        .setSuccess(true)
-                        .doInsert();
-                } else {
-                    logger
-                        .setSuccess(false)
-                        .doInsert();
+                    ));
                 }
 
+                // ======================================
+                // 2 - EDITAR SIGNATÁRIO
+                // ======================================
+                else if (signer.D4sign_key_signer__c != null
+                      && signer.Integrar__c
+                      && !signer.DeletarSignatario__c) {
                 
-            }
+                    result = D4signRequest.editSigner(
+                        signer.documentId__c,
+                        signer.D4sign_key_signer__c,
+                        signer.D4signEmailBefore__c,
+                        signer.D4signEmail__c
+                    );
 
+                    logger
+                        .setIntegrationName('D4sign')
+                        .setOperation('Editar signatário')
+                        .setClass('D4signSignerUpdateService')
+                        .setApexMethod('integrateD4signSigners')
+                        .setD4signSigner(signer.Id)
+                        .setEndpoint(result.endpoint)
+                        .setRequestMethod(result.method)
+                        .setRequest(result.request != null ? result.request.getBody() : null)
+                        .setResponse(result.responseBody)
+                        .setStatusCode(result.statusCode)
+                        .setDurationMs(result.durationMs)
+                        .setExecutedAt(result.executedAt)
+                        .setSuccess(result.success)
+                        .add();
 
-            // =====================================================
-            // 2 - EDITAR SIGNATÁRIO
-            // =====================================================
-            else if (signer.D4sign_key_signer__c != null && signer.Integrar__c && !signer.DeletarSignatario__c) {
-                
-                result = D4signRequest.editSigner(signer.documentId__c, signer.D4sign_key_signer__c, signer.D4signEmailBefore__c, signer.D4signEmail__c);
-                
-                logger
-                    .setEndpoint(result.endpoint)
-                    .setRequestMethod(result.method)
-                    .setRequest(result.request != null ? result.request.getBody() : null)
-                    .setResponse(result.responseBody)
-                    .setStatusCode(result.statusCode)
-                    .setDurationMs(result.durationMs)
-                    .setExecutedAt(result.executedAt)
-                    .setOperation(result.operation);
+                    if (!result.success) continue;
 
-                if (result.success){
-                    
-                    TriggerHandler.bypass('D4signSignerTriggerHandler');
-                    update new D4signSigner__c(
+                    updates.add(new D4signSigner__c(
                         Id = signer.Id,
                         D4signEmailBefore__c = signer.D4signEmail__c
-                    );
-                    TriggerHandler.clearBypass('D4signSignerTriggerHandler');
-
-                    logger
-                        .setSuccess(true)
-                        .doInsert();
-                } else {
-                    logger
-                        .setSuccess(false)
-                        .doInsert();
+                    ));
                 }
-            }
 
-
-            // =====================================================
-            // 3 - DELETAR SIGNATARIO
-            // =====================================================
-            else if (signer.D4sign_key_signer__c != null && signer.Integrar__c && signer.DeletarSignatario__c) {
+                // ======================================
+                // 3 - DELETAR SIGNATÁRIO
+                // ======================================
+                else if (signer.D4sign_key_signer__c != null
+                      && signer.Integrar__c
+                      && signer.DeletarSignatario__c) {
                 
-                result = D4signRequest.deleteSigner(signer.documentId__c, signer.D4signEmail__c, signer.D4sign_key_signer__c);
-                
-                logger
-                    .setEndpoint(result.endpoint)
-                    .setRequestMethod(result.method)
-                    .setRequest(result.request != null ? result.request.getBody() : null)
-                    .setResponse(result.responseBody)
-                    .setStatusCode(result.statusCode)
-                    .setDurationMs(result.durationMs)
-                    .setExecutedAt(result.executedAt)
-                    .setOperation(result.operation);
+                    result = D4signRequest.deleteSigner(
+                        signer.documentId__c,
+                        signer.D4signEmail__c,
+                        signer.D4sign_key_signer__c
+                    );
 
-                if (result.success){
-                    
-                    TriggerHandler.bypass('D4signSignerTriggerHandler');
-                    update new D4signSigner__c(
+                    logger
+                        .setIntegrationName('D4sign')
+                        .setOperation('Deletar signatário')
+                        .setClass('D4signSignerUpdateService')
+                        .setApexMethod('integrateD4signSigners')
+                        .setD4signSigner(signer.Id)
+                        .setEndpoint(result.endpoint)
+                        .setRequestMethod(result.method)
+                        .setRequest(result.request != null ? result.request.getBody() : null)
+                        .setResponse(result.responseBody)
+                        .setStatusCode(result.statusCode)
+                        .setDurationMs(result.durationMs)
+                        .setExecutedAt(result.executedAt)
+                        .setSuccess(result.success)
+                        .add();
+
+                    if (!result.success) continue;
+
+                    updates.add(new D4signSigner__c(
                         Id = signer.Id,
-                        D4sign_key_signer__c = '',
+                        D4sign_key_signer__c = null,
                         DeletarSignatario__c = false,
                         Integrar__c = false
-                    );
-                    TriggerHandler.clearBypass('D4signSignerTriggerHandler');
-
-                    logger
-                        .setSuccess(true)
-                        .doInsert();
-                } else {
-                    logger
-                        .setSuccess(false)
-                        .doInsert();
+                    ));
                 }
+
+            } catch (Exception e) {
+
+                logger
+                    .setIntegrationName('D4sign')
+                    .setOperation('Erro signatário')
+                    .setClass('D4signSignerUpdateService')
+                    .setApexMethod('integrateD4signSigners')
+                    .setD4signSigner(signer.Id)
+                    .setSuccess(false)
+                    .setMessage(e.getMessage())
+                    .setexceptionStackTrace(e.getStackTraceString())
+                    .add();
             }
-
-
-        } catch (Exception e) {
-            logger
-                .setSuccess(false)
-                .setMessage(e.getMessage())
-                .setexceptionStackTrace(e.getStackTraceString())
-                .doInsert();
         }
+
+        // ======================================
+        // DML ÚNICO
+        // ======================================
+        if (!updates.isEmpty()) {
+            TriggerHandler.bypass('D4signSignerTriggerHandler');
+            update updates;
+            TriggerHandler.clearBypass('D4signSignerTriggerHandler');
+        }
+
+        // ======================================
+        // LOGGER FINAL
+        // ======================================
+        logger.doInsert();
     }
 
-    
+    // ======================================
+    // PAYLOAD
+    // ======================================
     private static Map<String, String> toD4signPayload(D4signSigner__c signer) {
 
         return new Map<String, String>{
@@ -181,7 +194,4 @@ public class D4signsignerUpdateService {
             'whatsapp_number' => signer.D4sign_whatsapp_number__c
         };
     }
-
-
-    
 }

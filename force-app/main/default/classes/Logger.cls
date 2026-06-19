@@ -16,7 +16,11 @@ public with sharing class Logger {
     public Logger setClicksignEnvelope(Id id) { this.log.ClicksignEnvelope__c = id; return this; }
     public Logger setClicksignDocumento(Id id) { this.log.ClicksignDocumento__c = id; return this; }
     public Logger setClicksignSignatario(Id id){ this.log.ClicksignSignatario__c = id; return this; }
-
+    
+    public Logger setD4signSigner(Id id){ this.log.D4signSigner__c = id; return this;}
+    public Logger setD4signDocument(Id id){ this.log.D4signDocument__c = id; return this;}
+    public Logger setD4signBinaryFile(Id id){ this.log.D4signBinaryFile__c = id; return this;}
+    
     public Logger setIntegrationName(String v) { this.log.IntegrationName__c = v; return this; }
     public Logger setOperation(String v) { this.log.Operation__c = v; return this; }
     public Logger setDurationMs(Long v) {this.log.durationMs__c = v; return this;}

@@ -20,7 +20,7 @@ public with sharing class D4signBinaryFileDAO {
         ];
     }
 
-    public D4signBinaryFile__c getByIds(Set<Id> d4signBinaryFileIds) {
+    public List<D4signBinaryFile__c> getByIds(Set<Id> d4signBinaryFileIds) {
         return [SELECT Id,
                         Name,
                         ContentDocumentId__c,
