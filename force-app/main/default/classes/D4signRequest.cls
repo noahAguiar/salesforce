@@ -822,6 +822,7 @@ public with sharing class D4signRequest {
 
     private static CalloutDTO send(HttpRequest req, String operation) {
         CalloutDTO dto = new CalloutDTO();
+
         dto.request = req;
         dto.endpoint = req.getEndpoint();
         dto.method = req.getMethod();
@@ -840,6 +841,7 @@ public with sharing class D4signRequest {
             dto.responseBody = res.getBody();
             dto.durationMs = DateTime.now().getTime() - start;
             dto.success = dto.isSuccess();
+
         } catch (Exception e) {
             dto.durationMs = DateTime.now().getTime() - start;
             dto.markError(e);
