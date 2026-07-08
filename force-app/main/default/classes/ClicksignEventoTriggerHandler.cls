@@ -153,7 +153,7 @@ public with sharing class ClicksignEventoTriggerHandler extends TriggerHandler {
 
                     if (env != null) {
                         env.Fase__c = 'Finalizado';
-                        //env.Download__c = event.LinkDownload__c; // preencher depois de criar a classe de visualizar documento com: /apex/ClicksignVisualizarDocumento?docId= doc.Id
+                        env.Download__c = '/apex/ClicksignVisualizarDocumento?docId=' + doc.Id; // preencher depois de criar a classe de visualizar documento com: /apex/ClicksignVisualizarDocumento?docId= doc.Id
                         env.Integrar__c = false;
                         envsToUpdate.add(env);
                     }
