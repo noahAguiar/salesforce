@@ -105,7 +105,7 @@ public class ClicksignSignatarioUpdateService {
                         externalId,
                         signatario.Role__c,
                         signatario.Auth__c,
-                        '0'
+                        'all'
                     );
 
                     logger
