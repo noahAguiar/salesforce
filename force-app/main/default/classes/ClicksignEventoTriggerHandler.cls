@@ -1,4 +1,4 @@
-public with sharing class ClicksignEventoTriggerHandler extends TriggerHandler {
+public without sharing class ClicksignEventoTriggerHandler extends TriggerHandler {
 
     public override void afterInsert() {
         System.debug('### ENTROU NO AFTER INSERT');
@@ -51,6 +51,9 @@ public with sharing class ClicksignEventoTriggerHandler extends TriggerHandler {
             }
         }
 
+        System.debug('### DOCUMENTOS ENCONTRADOS: ' + docByKey);
+        System.debug('### RESULTADO DO SELECT DE DOCUMENTOS: ' + docByKey.values());
+
         /* ======================================
            BUSCA ENVELOPES
            ====================================== */
@@ -70,6 +73,9 @@ public with sharing class ClicksignEventoTriggerHandler extends TriggerHandler {
                 WHERE Id IN :envelopeIds
             ]);
         }
+
+        System.debug('### ENVELOPES ENCONTRADOS: ' + envelopeMap);
+        System.debug('### RESULTADO DO SELECT DE ENVELOPES: ' + envelopeMap.values());
 
         /* ======================================
            BUSCA SIGNATÁRIOS

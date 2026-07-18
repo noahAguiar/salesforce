@@ -1,0 +1,167 @@
+<apex:page standardController="Lead" renderAs="pdf" applyBodyTag="false"
+    showHeader="false" applyHtmlTag="false">
+    <apex:messages style="color:red; font-weight: bold" />
+
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Orçamento Lead</title>
+        <style>
+            @page {
+                size: A4;
+                margin-top: 35mm;
+                margin-bottom: 12mm;
+                margin-left: 20mm;
+                margin-right: 10mm;
+
+                @top-left {
+                    content: element(logo);
+                }
+
+                @top-center {
+                    content: element(title);
+                }
+
+                @top-right {
+                    margin-top: 10mm;
+                    content: element(header);
+                }
+
+                @bottom-right-corner {
+                    font-size: 8pt;
+                    content: counter(page) " / " counter(pages);
+                }
+            }
+
+            html,
+            body {
+                font-family: sans-serif;
+                font-size: 11pt;
+                margin: 0;
+                padding: 0;
+            }
+
+            .title {
+                display: block;
+                font-size: 14pt;
+                font-weight: 700;
+                text-align: center;
+                padding-left: 10px;
+                padding-right: 10px;
+                position: running(title);
+            }
+
+            .logo {
+                display: block;
+                position: running(logo);
+            }
+
+            .logo img {
+                float: left;
+            }
+
+            .water-mark__container {
+                display: block;
+                text-align: right;
+                margin-top: 0mm;
+                width: 200px;
+                /* background-color: green; */
+                position: running(header);
+            }
+
+            .water-mark {
+                display: inline-block;
+                font-size: 9pt;
+                color: #444;
+                height: 100%;
+                font-style: italic;
+            }
+
+            .col-20 {
+                width: 20%;
+            }
+
+            .col-40 {
+                width: 40%;
+            }
+
+            .col-20-right {
+                width: 20%;
+                text-align: right;
+            }
+
+            p {
+                font-size: 10pt;
+                text-align: left;
+            }
+
+            .detalhes {
+                text-align: justify;
+                line-height: normal;
+                margin: 3px;
+            }
+
+            .signature {
+                /* page: last-page; */
+                width: 50%;
+                position: fixed;
+                bottom: 0;
+                right: 0;
+
+                border-top: 1px solid;
+                padding: 10px;
+                font-size: 11pt;
+                text-align: center;
+                page-break-before: avoid;
+            }
+        </style>
+    </head>
+
+    <body>
+
+
+        <div class="title">
+            PROPOSTA COMERCIAL
+        </div>
+
+        <div class="water-mark__container">
+            <div class="water-mark">
+                <div>{!Lead.Owner.Name}</div>
+            </div>
+        </div>
+
+        <p>
+            Prezado
+            <b>{!Lead.Name}</b>
+        </p>
+
+        <p>Atendendo a solicitação de Vossa Senhoria, apresentamos nossa proposta para venda de produto.</p>
+
+        <p>Dados Produto:</p>
+
+        <apex:panelGrid columns="4" id="cabDadosProduto" cellpadding="5" bgcolor="#999999" columnClasses="col-20, col-40, col-20-right, col-20-right"
+            width="100%">
+            <apex:outputField value="{!Lead.ProductInterest__c}"/>
+        </apex:panelGrid>
+
+        <apex:outputField value="{!Lead.ValorNegociado__c}" />
+        <hr/>
+        <p>
+            <b>Condições Comerciais:</b>
+        </p> 
+        <p>
+            <apex:outputField value="{!Lead.CondicoesComerciais__c}" />
+        </p>
+        <hr/>
+        <!-- <p class="detalhes">
+            <b>Validade: </b>{!Lead.Validade_Orcamento__c}
+        </p> -->
+        <hr/>
+        <div class="signature">
+            <div>
+                <b>{!Lead.Name}</b>
+            </div>
+        </div>
+
+    </body>
+</apex:page>

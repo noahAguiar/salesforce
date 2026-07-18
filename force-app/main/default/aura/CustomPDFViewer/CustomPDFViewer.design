@@ -1,0 +1,4 @@
+<design:component >
+    <design:attribute name="iframeURL" label="i *URL iFrame" />
+    <design:attribute name="file" label="o *PDF Content" />
+</design:component>
