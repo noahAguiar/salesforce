@@ -1,0 +1,85 @@
+<apex:page standardController="Lead" renderAs="pdf" applyBodyTag="false"
+    showHeader="false" applyHtmlTag="false">
+    <apex:messages style="color:red; font-weight: bold" />
+
+    <head>
+        <meta charset="UTF-8" />
+        <title>Termo de Consentimento</title>
+        <style>
+            @page {
+                size: A4;
+                margin-top: 35mm;
+                margin-bottom: 20mm;
+                margin-left: 20mm;
+                margin-right: 20mm;
+
+                @top-center {
+                    content: element(title);
+                }
+
+                @bottom-right-corner {
+                    font-size: 8pt;
+                    content: counter(page) " / " counter(pages);
+                }
+            }
+
+            html, body {
+                font-family: sans-serif;
+                font-size: 11pt;
+                margin: 0;
+                padding: 0;
+            }
+
+            .title {
+                display: block;
+                font-size: 16pt;
+                font-weight: bold;
+                text-align: center;
+                position: running(title);
+            }
+
+            p {
+                text-align: justify;
+                line-height: 1.5;
+                margin-top: 15px;
+            }
+
+            .signature {
+                width: 60%;
+                margin-top: 80px;
+                border-top: 1px solid black;
+                text-align: center;
+                padding-top: 10px;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div class="title">
+            TERMO DE CONSENTIMENTO PARA USO DE DADOS
+        </div>
+
+        <p>
+            Eu, <b>{!Lead.Name}</b>, autorizo a empresa <b>XPTO</b> a utilizar meus dados pessoais
+            fornecidos no cadastro para fins de campanhas de marketing, incluindo envio de comunicações,
+            ofertas e conteúdos promocionais por quaisquer meios de contato informados.
+        </p>
+
+        <p>
+            Declaro estar ciente de que meus dados poderão ser utilizados para contato direto pela empresa,
+            seja por telefone, e-mail, mensagens ou outros canais de comunicação, com o objetivo de apresentar
+            produtos, serviços e oportunidades comerciais.
+        </p>
+
+        <p>
+            Estou ciente de que posso revogar este consentimento a qualquer momento, mediante solicitação formal
+            à empresa, conforme previsto na legislação vigente de proteção de dados.
+        </p>
+
+        <div class="signature">
+            <div><b>{!Lead.Name}</b></div>
+        </div>
+
+    </body>
+</apex:page>
