@@ -1,0 +1,10 @@
+<apex:page controller="D4signDocumentoController" contentType="text/html">
+    <apex:outputPanel rendered="{!NOT(ISBLANK(signedUrl))}">
+        <script>
+            window.location.href = "{!signedUrl}";
+        </script>
+    </apex:outputPanel>
+    <apex:outputPanel rendered="{!ISBLANK(signedUrl)}">
+        <h2>Carregando documento...</h2>
+    </apex:outputPanel>
+</apex:page>
