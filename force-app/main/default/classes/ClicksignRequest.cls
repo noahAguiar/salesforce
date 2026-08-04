@@ -2,8 +2,8 @@ public with sharing class ClicksignRequest {
     
 
     // metodo privado que vai retornar o metadata da clicksign para ser usado nos outros metodos
-    private static DigitalSignature__mdt getClicksignSettings(){
-        DigitalSignature__mdt clicksignSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c, webhook__c FROM DigitalSignature__mdt WHERE DeveloperName = 'Clicksign' LIMIT 1];
+    private static AssinaturaDigital__mdt getClicksignSettings(){
+        AssinaturaDigital__mdt clicksignSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, token__c, secret__c FROM AssinaturaDigital__mdt WHERE DeveloperName = 'Clicksign' LIMIT 1];
         return clicksignSettings;
     }
 
@@ -13,10 +13,10 @@ public with sharing class ClicksignRequest {
         // EXEMPLO:
         // curl --request GET \
         // --url https://sandbox.clicksign.com/api/v3/folders \
-        // --header 'Authorization: tokenAPI__c' \
+        // --header 'Authorization: token__c' \
         // --header 'Content-type: application/vnd.api+json' \
         // --header 'accept: application/json'
-        DigitalSignature__mdt clicksignSettings = getClicksignSettings();
+        AssinaturaDigital__mdt clicksignSettings = getClicksignSettings();
 
         String url = clicksignSettings.host__c + 'folders';
 
@@ -25,7 +25,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('GET');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', clicksignSettings.tokenAPI__c);
+        req.setHeader('Authorization', clicksignSettings.token__c);
         // EXEMPLO DE RESPONSE:
             //{
                 // "data": [],
@@ -42,7 +42,7 @@ public with sharing class ClicksignRequest {
 
 
     public static CalloutDTO postFolder(String folderName, String folderRootId){
-        DigitalSignature__mdt clicksignSettings = getClicksignSettings();
+        AssinaturaDigital__mdt clicksignSettings = getClicksignSettings();
 
         /*
         * Montagem do payload no padrão JSON:API da Clicksign
@@ -81,7 +81,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', clicksignSettings.tokenAPI__c);
+        req.setHeader('Authorization', clicksignSettings.token__c);
         req.setBody(JSON.serialize(payload));
 
         return send(req, 'Criando pasta na Clicksign');
@@ -99,7 +99,7 @@ public with sharing class ClicksignRequest {
         Boolean blockAfterRefusal,
         String folderId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         Map<String, Object> attributes = new Map<String, Object>{
             'name' => name,
@@ -140,7 +140,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
 
         return send(req, 'Criando envelope na Clicksign');
@@ -160,7 +160,7 @@ public with sharing class ClicksignRequest {
         String status,
         String folderId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         Map<String, Object> attributes = new Map<String, Object>{
             'name' => name,
@@ -203,7 +203,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('PATCH');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
 
         return send(req, 'Atualizando envelope na Clicksign');
@@ -212,27 +212,27 @@ public with sharing class ClicksignRequest {
 
 
     public static CalloutDTO deleteEnvelope(String envelopeId){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(settings.host__c + 'envelopes/' + envelopeId);
         req.setMethod('DELETE');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
 
         return send(req, 'Excluindo envelope na Clicksign');
     }
 
     public static CalloutDTO getEnvelope(String envelopeId){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(settings.host__c + 'envelopes/' + envelopeId);
         req.setMethod('GET');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
 
         return send(req, 'Buscando envelope na Clicksign');
     }
@@ -242,19 +242,14 @@ public with sharing class ClicksignRequest {
     public static CalloutDTO postDocument(
         String envelopeId,
         String fileName,
-        String base64Content,
-        Map<String, Object> metadata
+        String base64Content
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         Map<String, Object> attributes = new Map<String, Object>{
             'filename' => fileName,
             'content_base64' => 'data:application/pdf;base64,' + base64Content
         };
-
-        if(metadata != null && !metadata.isEmpty()){
-            attributes.put('metadata', metadata);
-        }
 
         Map<String, Object> payload = new Map<String, Object>{
             'data' => new Map<String, Object>{
@@ -268,7 +263,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
 
         return send(req, 'Criando documento na Clicksign');
@@ -280,7 +275,7 @@ public with sharing class ClicksignRequest {
         String documentId,
         String status
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         Map<String, Object> payload = new Map<String, Object>{
             'data' => new Map<String, Object>{
@@ -301,7 +296,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('PATCH');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
 
         return send(req, 'Atualizando documento na Clicksign');
@@ -312,7 +307,7 @@ public with sharing class ClicksignRequest {
         String envelopeId,
         String documentId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(
@@ -323,7 +318,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('DELETE');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
 
         return send(req, 'Excluindo documento na Clicksign');
     }
@@ -333,7 +328,7 @@ public with sharing class ClicksignRequest {
         String envelopeId,
         String documentId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(
@@ -344,7 +339,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('GET');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
 
         return send(req, 'Buscando documento na Clicksign');
     }
@@ -366,7 +361,7 @@ public with sharing class ClicksignRequest {
         Integer groupNumber,
         Map<String, Object> communicateEvents
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         Map<String, Object> attributes = new Map<String, Object>{
             'name' => name,
@@ -397,7 +392,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
 
         return send(req, 'Criando signatário na Clicksign');
@@ -408,7 +403,7 @@ public with sharing class ClicksignRequest {
         String envelopeId,
         String signerId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(
@@ -419,7 +414,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('DELETE');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
 
         return send(req, 'Excluindo signatário na Clicksign');
     }
@@ -428,7 +423,7 @@ public with sharing class ClicksignRequest {
         String envelopeId,
         String signerId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(
@@ -439,7 +434,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('GET');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
 
         return send(req, 'Buscando signatário na Clicksign');
     }
@@ -453,7 +448,7 @@ public with sharing class ClicksignRequest {
         String documentId,
         String signerId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         // Garante que o action esteja presente
         attributes.put('action', action);
@@ -484,7 +479,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
 
         return send(req, 'Criando requirement (' + action + ') na Clicksign');
@@ -494,7 +489,7 @@ public with sharing class ClicksignRequest {
         String envelopeId,
         String requirementId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(
@@ -505,7 +500,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('DELETE');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
 
         return send(req, 'Excluindo requirement na Clicksign');
     }
@@ -519,7 +514,7 @@ public with sharing class ClicksignRequest {
         String auth,
         String pages
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         List<Object> operations = new List<Object>{
             // QUALIFICAÇÃO
@@ -569,7 +564,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
 
         return send(req, 'Criando requirements em BULK na Clicksign');
@@ -579,7 +574,7 @@ public with sharing class ClicksignRequest {
         String envelopeId,
         String signerId
     ){
-        DigitalSignature__mdt settings = getClicksignSettings();
+        AssinaturaDigital__mdt settings = getClicksignSettings();
 
         HttpRequest req = new HttpRequest();
 
@@ -601,7 +596,7 @@ public with sharing class ClicksignRequest {
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
-        req.setHeader('Authorization', settings.tokenAPI__c);
+        req.setHeader('Authorization', settings.token__c);
 
         
         Map<String, Object> attributes = new Map<String, Object>{
