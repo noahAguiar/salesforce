@@ -9,8 +9,8 @@ public with sharing class D4signRequest {
 
     
     // metodo privado que vai retornar o metadata do D4sign para ser usado nos outros metodos
-    private static DigitalSignature__mdt getD4signSettings() {
-        DigitalSignature__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c, webhook__c FROM DigitalSignature__mdt WHERE DeveloperName = 'D4sign' LIMIT 1];
+    private static AssinaturaDigital__mdt getD4signSettings() {
+        AssinaturaDigital__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c, webhook__c FROM AssinaturaDigital__mdt WHERE DeveloperName = 'D4sign' LIMIT 1];
         return d4signSettings;
     }
     
@@ -19,7 +19,7 @@ public with sharing class D4signRequest {
     // ENPOINTS COFRES:
     public static CalloutDTO getAllSafes() {
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
        
         String url = d4signSettings.host__c + 'safes?tokenAPI=' + d4signSettings.tokenAPI__c + '&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -34,7 +34,7 @@ public with sharing class D4signRequest {
     }
 
     public static CalloutDTO getAllDocumentsFromSafe(){
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // GET /documents/{UUID-SAFE}/safe
         String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '/safe?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -49,7 +49,7 @@ public with sharing class D4signRequest {
     }
 
     public static CalloutDTO getAllFoldersFromSafe(){
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // GET /folders/{UUID-SAFE}/find
         String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/find?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -64,7 +64,7 @@ public with sharing class D4signRequest {
     }
 
     public static CalloutDTO postFolderToSafe(String folderName,  String folderRootId){
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // POST /folders/{UUID-SAFE}/create
         String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/create?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '';
@@ -101,7 +101,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/rename?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"folder_name": "' + newFolderName + '", "uuid_folder": "' + folderId + '"}';
@@ -132,7 +132,7 @@ public with sharing class D4signRequest {
             //     "uuid_document3.Id"
             // ]
             // }'
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // POST /batches/
         String url = d4signSettings.host__c + 'batches?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"keys": [';
@@ -155,7 +155,7 @@ public with sharing class D4signRequest {
     }
 
     public static CalloutDTO getAccountBalance() {
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // GET /account/balance
         // EXEMPLO:
         // curl --request GET \
@@ -194,7 +194,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '/uploadbinary?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '", "uuid_folder": "' + folderId + '"}';
@@ -225,7 +225,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/uploadslavebinary?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '"}';
@@ -250,7 +250,7 @@ public with sharing class D4signRequest {
         //  --url 'https://sandbox.d4sign.com.br/api/v1/documents?tokenAPI=tokenAPI&cryptKey=cryptKey' \
         //  --header 'accept: application/json'
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'documents?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -273,7 +273,7 @@ public with sharing class D4signRequest {
         // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId?tokenAPI=tokenAPI&cryptKey=cryptKey' \
         // --header 'accept: application/json'
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'documents/' + documentId + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -296,7 +296,7 @@ public with sharing class D4signRequest {
         //  --url 'https://sandbox.d4sign.com.br/api/v1/documents/id_fase/status?tokenAPI=tokenAPI&cryptKey=cryptKey' \
         //  --header 'accept: application/json'
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'documents/' + id_fase + '/status?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -325,7 +325,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/generate-document-view?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"with_attachments": true}';
@@ -357,7 +357,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'documents/' + documentId + '/sendtosigner?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"skip_email":' + skip_email + ', "workflow": ' + workflow + ', "message": "' + message + '", "sign_limit_date": "' + sign_limit_date + '"}';
@@ -388,7 +388,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'documents/' + documentId + '/cancel?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"comment": "' + motivoCancelamento + '"}';
@@ -420,7 +420,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/resend?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email": "' + email_whatsapp + '", "key_signer": "' + signerId + '"}';
@@ -446,7 +446,7 @@ public with sharing class D4signRequest {
             // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/list?tokenAPI=tokenAPI&cryptKey=cryptKey' \
             // --header 'accept: application/json'
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'documents/' + documentId + '/list?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -466,7 +466,7 @@ public with sharing class D4signRequest {
         // --url 'https://sandbox.d4sign.com.br/api/v1/groups/uuid_safe__c?tokenAPI=tokenAPI&cryptKey=cryptKey' \
         // --header 'accept: application/json'
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'groups/' + d4signSettings.uuid_safe__c + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -486,7 +486,7 @@ public with sharing class D4signRequest {
         // --url 'https://sandbox.d4sign.com.br/api/v1/groups/uuid_safe__c/groupdetails/groupId?tokenAPI=tokenAPI&cryptKey=cryptKey' \
         // --header 'accept: application/json'
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'groups/' + d4signSettings.uuid_safe__c + '/groupdetails/' + groupId + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -502,7 +502,7 @@ public with sharing class D4signRequest {
 
     public static CalloutDTO postSigners(String documentId, String groupId, List<Map<String, String>> signers) { // Group só pode ser preenchido em uma fase específica do processo
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c
             + 'documents/' + documentId
@@ -564,7 +564,7 @@ public with sharing class D4signRequest {
 
     public static CalloutDTO postSingleSigner(String documentId, Map<String, String> signer) {
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c
             + 'documents/' + documentId
@@ -614,7 +614,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/changeemail?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email-before": "' + emailBefore + '", "email-after": "' + emailAfter + '", "key-signer": "' + signerId + '"}';
@@ -644,7 +644,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/changesmsnumber?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email": "' + email + '", "sms-number": "' + sms_number + '", "key-signer": "' + signerId + '"}'; // sms number sem caracteres especiais e sem DDI
@@ -674,7 +674,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/changepasswordcode?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email": "' + email + '", "password-code": "' + password + '", "key-signer": "' + signerId + '"}'; //password deve ser apenas numerica
@@ -703,7 +703,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/removeemaillist?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email-signer": "' + email + '", "key-signer": "' + signerId + '"}';
@@ -735,7 +735,7 @@ public with sharing class D4signRequest {
         // }
         // '
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/addinfo?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"key_signer": "' + signerId + '", "email": "' + email + '", "display_name": "' + name + '", "documentation": "' + documentation + '", "birthday": "' + birthday + '"}';
@@ -757,7 +757,7 @@ public with sharing class D4signRequest {
             // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/signaturelink/id_linkAssinatura?tokenAPI=tokenAPI&cryptKey=cryptKey' \
             // --header 'accept: application/json'
         
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'documents/' + documentId + '/signaturelink/' + id_linkAssinatura + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -780,7 +780,7 @@ public with sharing class D4signRequest {
             // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/webhooks?tokenAPI=tokenAPI&cryptKey=cryptKey' \
             // --header 'accept: application/json'
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
         String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
@@ -802,7 +802,7 @@ public with sharing class D4signRequest {
         // --header 'content-type: application/json' \
         // --data '{"url":"webhook"}'
 
-        DigitalSignature__mdt d4signSettings = getD4signSettings();
+        AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"url": "' + d4signSettings.webhook__c + '"}';

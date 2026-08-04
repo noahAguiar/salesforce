@@ -16,40 +16,33 @@ public class ClicksignDocumentoUpdateService {
                 // ======================================
                 // VALIDAÇÃO INICIAL
                 // ======================================
-                if (String.isBlank(documento.ContentDocumentId__c) || !documento.Integrar__c) {
+                if (String.isBlank(documento.ClicksignContent_base64__c) || !documento.ClicksignIntegrar__c) {
                     continue;
                 }
 
                 // ======================================
                 // CRIAR DOCUMENTO
                 // ======================================
-                if (String.isBlank(documento.Document_id__c)) {
+                if (String.isBlank(documento.ClicksignIDExterno__c)) {
 
-                    String base64 = getBase64FromDocument(documento.ContentDocumentId__c);
-
-                    Map<String, Object> metadata = new Map<String, Object>();
-                    if (String.isNotBlank(documento.Metadata__c)) {
-                        metadata = (Map<String, Object>)
-                            JSON.deserializeUntyped(documento.Metadata__c);
-                    }
+                    String base64 = getBase64FromDocument(documento.ClicksignContent_base64__c);
 
                     result = ClicksignRequest.postDocument(
-                        documento.Envelope__r.Envelope_id__c,
+                        documento.ClicksignEnvelope__r.ClicksignIDExterno__c,
                         documento.Name,
-                        base64,
-                        metadata
+                        base64
                     );
 
                     logger
                         .setIntegrationName('Clicksign')
                         .setOperation('Criando documento')
-                        .setClass('ClicksignDocumentoUpdateService')
+                        .setApexClass('ClicksignDocumentoUpdateService')
                         .setApexMethod('integrateClicksignDocumentos')
                         .setClicksignDocumento(documento.Id)
                         .setEndpoint(result.endpoint)
-                        .setRequestMethod(result.method)
-                        .setRequest(result.request != null ? result.request.getBody() : null)
-                        .setResponse(result.responseBody)
+                        .setMethod(result.method)
+                        .setRequestBody(result.request != null ? result.request.getBody() : null)
+                        .setResponseBody(result.responseBody)
                         .setStatusCode(result.statusCode)
                         .setDurationMs(result.durationMs)
                         .setExecutedAt(result.executedAt)
@@ -70,30 +63,30 @@ public class ClicksignDocumentoUpdateService {
 
                     docUpdates.add(new ClicksignDocumento__c(
                         Id = documento.Id,
-                        Document_id__c = externalId
+                        ClicksignIDExterno__c = externalId
                     ));
                 }
 
                 // ======================================
                 // CANCELAR DOCUMENTO
                 // ======================================
-                else if (documento.CancelarDocumento__c) {
+                else if (documento.ClicksignStatus__c == 'canceled') {
 
                     result = ClicksignRequest.patchDocument(
-                        documento.Envelope__r.Envelope_id__c,
-                        documento.Document_id__c,
+                        documento.ClicksignEnvelope__r.ClicksignIDExterno__c,
+                        documento.ClicksignIDExterno__c,
                         'canceled'
                     );
 
                     logger
                         .setIntegrationName('Clicksign')
                         .setOperation('Cancelando documento')
-                        .setClass('ClicksignDocumentoUpdateService')
+                        .setApexClass('ClicksignDocumentoUpdateService')
                         .setApexMethod('integrateClicksignDocumentos')
                         .setClicksignDocumento(documento.Id)
                         .setEndpoint(result.endpoint)
-                        .setRequestMethod(result.method)
-                        .setResponse(result.responseBody)
+                        .setMethod(result.method)
+                        .setResponseBody(result.responseBody)
                         .setStatusCode(result.statusCode)
                         .setDurationMs(result.durationMs)
                         .setExecutedAt(result.executedAt)
@@ -105,15 +98,14 @@ public class ClicksignDocumentoUpdateService {
                     // update documento
                     docUpdates.add(new ClicksignDocumento__c(
                         Id = documento.Id,
-                        Integrar__c = false,
-                        Status__c = 'canceled'
+                        ClicksignIntegrar__c = false
                     ));
 
                     // update envelope
                     envUpdates.add(new ClicksignEnvelope__c(
-                        Id = documento.Envelope__c,
-                        Integrar__c = false,
-                        Fase__c = 'Cancelado'
+                        Id = documento.ClicksignEnvelope__c,
+                        ClicksignIntegrar__c = false,
+                        ClicksignStatus__c = 'canceled'
                     ));
                 }
 
@@ -122,12 +114,12 @@ public class ClicksignDocumentoUpdateService {
                 logger
                     .setIntegrationName('Clicksign')
                     .setOperation('Erro documento')
-                    .setClass('ClicksignDocumentoUpdateService')
+                    .setApexClass('ClicksignDocumentoUpdateService')
                     .setApexMethod('integrateClicksignDocumentos')
                     .setClicksignDocumento(documento.Id)
                     .setSuccess(false)
-                    .setMessage(e.getMessage())
-                    .setexceptionStackTrace(e.getStackTraceString())
+                    .setErrorMessage(e.getMessage())
+                    .setExceptionStackTrace(e.getStackTraceString())
                     .add();
             }
         }

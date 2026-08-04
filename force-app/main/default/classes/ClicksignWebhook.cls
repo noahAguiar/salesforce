@@ -7,7 +7,7 @@ global with sharing class ClicksignWebhook {
         RestResponse resp = RestContext.response;
         
         try {
-            String secret = DigitalSignature__mdt.getInstance('Clicksign').Secret__c;
+            String secret = AssinaturaDigital__mdt.getInstance('Clicksign').Secret__c;
             String requestBody = req.requestBody.toString();
             String receivedSignature = req.headers.get('Content-Hmac');
             

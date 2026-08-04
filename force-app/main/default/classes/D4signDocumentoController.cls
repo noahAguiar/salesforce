@@ -33,7 +33,7 @@ public with sharing class D4signDocumentoController {
                 return;
             }
 
-            DigitalSignature__mdt settings = getD4signSettings();
+            AssinaturaDigital__mdt settings = getD4signSettings();
 
             HttpRequest req = new HttpRequest();
             req.setEndpoint(
@@ -87,10 +87,10 @@ public with sharing class D4signDocumentoController {
     // ================================
     // METADATA
     // ================================
-    private static DigitalSignature__mdt getD4signSettings() {
+    private static AssinaturaDigital__mdt getD4signSettings() {
         return [
             SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c, webhook__c
-            FROM DigitalSignature__mdt
+            FROM AssinaturaDigital__mdt
             WHERE DeveloperName = 'D4sign'
             LIMIT 1
         ];

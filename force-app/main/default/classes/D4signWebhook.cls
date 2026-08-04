@@ -7,7 +7,7 @@ global class D4signWebhook {
         RestResponse resp = RestContext.response;
 
         try {
-            String secret = DigitalSignature__mdt.getInstance('D4sign').Secret__c;
+            String secret = AssinaturaDigital__mdt.getInstance('D4sign').Secret__c;
 
             // HEADER da D4Sign
             String receivedSignature = req.headers.get('Content-Hmac');

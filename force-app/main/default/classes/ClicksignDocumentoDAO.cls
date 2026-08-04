@@ -7,14 +7,12 @@ public with sharing class ClicksignDocumentoDAO {
     public ClicksignDocumento__c getById(Id ClicksignDocumentoId){
         return[ SELECT Id,
                         Name,
-                        ContentDocumentId__c,
-                        Integrar__c,
-                        Document_id__c,
-                        Envelope__r.Envelope_id__c,
-                        Envelope__c,
-                        Metadata__c,
-                        Status__c,
-                        CancelarDocumento__c
+                        ClicksignContent_base64__c,
+                        ClicksignIntegrar__c,
+                        ClicksignIDExterno__c,
+                        ClicksignEnvelope__r.ClicksignIDExterno__c,
+                        ClicksignEnvelope__c,
+                        ClicksignStatus__c
                 FROM ClicksignDocumento__c
                 WHERE Id = :ClicksignDocumentoId
         ];
@@ -23,14 +21,12 @@ public with sharing class ClicksignDocumentoDAO {
     public List<ClicksignDocumento__c> getByIds(Set<Id> ClicksignDocumentoIds){
         return[ SELECT Id,
                         Name,
-                        ContentDocumentId__c,
-                        Integrar__c,
-                        Document_id__c,
-                        Envelope__r.Envelope_id__c,
-                        Envelope__c,
-                        Metadata__c,
-                        Status__c,
-                        CancelarDocumento__c
+                        ClicksignContent_base64__c,
+                        ClicksignIntegrar__c,
+                        ClicksignIDExterno__c,
+                        ClicksignEnvelope__r.ClicksignIDExterno__c,
+                        ClicksignEnvelope__c,
+                        ClicksignStatus__c
                 FROM ClicksignDocumento__c
                 WHERE Id IN :ClicksignDocumentoIds
         ];

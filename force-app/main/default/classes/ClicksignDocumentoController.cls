@@ -2,25 +2,25 @@ public class ClicksignDocumentoController {
     public String signedUrl { get; set; }
 
     // metodo privado que vai retornar o metadata da clicksign para ser usado nos outros metodos
-    private static DigitalSignature__mdt getClicksignSettings(){
-        DigitalSignature__mdt clicksignSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c, webhook__c FROM DigitalSignature__mdt WHERE DeveloperName = 'Clicksign' LIMIT 1];
+    private static AssinaturaDigital__mdt getClicksignSettings(){
+        AssinaturaDigital__mdt clicksignSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, token__c, secret__c FROM AssinaturaDigital__mdt WHERE DeveloperName = 'Clicksign' LIMIT 1];
         return clicksignSettings;
     }
 
     public ClicksignDocumentoController() {
         String docId = ApexPages.currentPage().getParameters().get('docId');
-        ClicksignDocumento__c doc = [SELECT Id, Envelope_ID__c, Document_Id__c FROM ClicksignDocumento__c WHERE Id = :docId LIMIT 1];
+        ClicksignDocumento__c doc = [SELECT Id, ClicksignEnvelope__r.ClicksignIDExterno__c, ClickSignIDExterno__c FROM ClicksignDocumento__c WHERE Id = :docId LIMIT 1];
 
-        DigitalSignature__mdt clicksignSettings = getClicksignSettings();
+        AssinaturaDigital__mdt clicksignSettings = getClicksignSettings();
 
         Integer statusCode = 0;
         String response = '';
 
         String endpoint = clicksignSettings.host__c;
-        String token = clicksignSettings.tokenAPI__c;
+        String token = clicksignSettings.token__c;
         
         HttpRequest req = new HttpRequest();
-        req.setEndpoint(endpoint + 'envelopes/' + doc.Envelope_ID__c + '/documents/' + doc.Document_Id__c);
+        req.setEndpoint(endpoint + 'envelopes/' + doc.ClicksignEnvelope__r.ClicksignIDExterno__c + '/documents/' + doc.ClickSignIDExterno__c);
         req.setMethod('GET');
         req.setHeader('Authorization', token);
         req.setHeader('Accept', 'application/vnd.api+json');
