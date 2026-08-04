@@ -8,26 +8,21 @@ public with sharing class ClicksignEnvelopeDAO {
     public ClicksignEnvelope__c getById(Id ClicksignEnvelopeId) {
         return[SELECT Id,
                     Name,
-                    Default_subject__c,
-                    AtivarEnvelope__c,
-                    Created__c,
-                    Deadline_at__c,
-                    Download__c,
-                    Fase__c, 
-                    Auto_close__c,
-                    Envelope_id__c,
-                    Locale__c,
-                    Remind_interval__c,
-                    Default_message__c,
-                    Modified__c,
-                    Pasta__r.Folder_Id__c,
-                    Block_after_refusal__c,
-                    PDF__c,
-                    Rubric_enabled__c,
-                    Status__c,
-                    Visualizado__c,
-                    ContentDocumentId__c,
-                    Integrar__c
+                    ClicksignDefault_subject__c,
+                    ClicksignDeadline_at__c,
+                    ClicksignDisponivelDownload__c,
+                    ClicksignAuto_close__c,
+                    ClicksignIDExterno__c,
+                    ClicksignLocale__c,
+                    ClicksignRemind_Interval__c,
+                    ClicksignDefault_message__c,
+                    ClicksignBlock_after_refusal__c,
+                    ClicksignPDF__c,
+                    ClicksignRubric_enabled__c,
+                    ClicksignStatus__c,
+                    ClicksignVisualizado__c,
+                    ClicksignContentDocumentId__c,
+                    ClicksignIntegrar__c
                FROM ClicksignEnvelope__c
                WHERE Id = :ClicksignEnvelopeId
         ];
@@ -37,26 +32,21 @@ public with sharing class ClicksignEnvelopeDAO {
     public List<ClicksignEnvelope__c> getByIds(Set<Id> ClicksignEnvelopeIds) {
         return [SELECT Id,
                     Name,
-                    Default_subject__c,
-                    AtivarEnvelope__c,
-                    Created__c,
-                    Deadline_at__c,
-                    Download__c,
-                    Fase__c, 
-                    Auto_close__c,
-                    Envelope_id__c,
-                    Locale__c,
-                    Remind_interval__c,
-                    Default_message__c,
-                    Modified__c,
-                    Pasta__r.Folder_Id__c,
-                    Block_after_refusal__c,
-                    PDF__c,
-                    Rubric_enabled__c,
-                    Status__c,
-                    Visualizado__c,
-                    ContentDocumentId__c,
-                    Integrar__c
+                    ClicksignDefault_subject__c,
+                    ClicksignDeadline_at__c,
+                    ClicksignDisponivelDownload__c,
+                    ClicksignAuto_close__c,
+                    ClicksignIDExterno__c,
+                    ClicksignLocale__c,
+                    ClicksignRemind_Interval__c,
+                    ClicksignDefault_message__c,
+                    ClicksignBlock_after_refusal__c,
+                    ClicksignPDF__c,
+                    ClicksignRubric_enabled__c,
+                    ClicksignStatus__c,
+                    ClicksignVisualizado__c,
+                    ClicksignContentDocumentId__c,
+                    ClicksignIntegrar__c
                FROM ClicksignEnvelope__c
                WHERE Id IN :ClicksignEnvelopeIds
         ];
@@ -65,11 +55,11 @@ public with sharing class ClicksignEnvelopeDAO {
 
     public List<ClicksignSignatario__c> getSignersByEnvelope(Id ClicksignEnvelopeId){
         return [SELECT Id,
-                    Signer_id__c,
-                    Envelope__c,
-                    Group__c
+                    ClicksignIDExterno__c,
+                    ClicksignEnvelope__c,
+                    ClicksignGroup__c
                 FROM ClicksignSignatario__c
-                WHERE Signer_id__c != null AND Envelope__c = :ClicksignEnvelopeId
+                WHERE ClicksignIDExterno__c != null AND ClicksignEnvelope__c = :ClicksignEnvelopeId
                 ORDER BY createddate
         ];
     }

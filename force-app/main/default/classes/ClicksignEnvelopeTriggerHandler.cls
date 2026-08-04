@@ -15,7 +15,7 @@ public without sharing class ClicksignEnvelopeTriggerHandler extends TriggerHand
         for (ClicksignEnvelope__c envelope : envelopes) {
             if (
                 envelope.Id != null &&
-                (envelope.Integrar__c || envelope.AtivarEnvelope__c)
+                envelope.ClicksignIntegrar__c
             ) {
                 envelopeIds.add(envelope.Id);
             }
