@@ -21,7 +21,7 @@ public with sharing class D4signSignerDAO {
                         D4sign_whatsapp_number__c,
                         D4sign_key_signer__c,
                         documentId__c,
-                        Integrar__c,
+                        ClicksignIntegrar__c,
                         D4signEmailBefore__c,
                         DeletarSignatario__c
                 FROM D4signSigner__c
@@ -46,7 +46,7 @@ public with sharing class D4signSignerDAO {
                         D4sign_whatsapp_number__c,
                         D4sign_key_signer__c,
                         documentId__c,
-                        Integrar__c,
+                        ClicksignIntegrar__c,
                         D4signEmailBefore__c,
                         DeletarSignatario__c
                 FROM D4signSigner__c

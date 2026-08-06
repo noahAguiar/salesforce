@@ -18,7 +18,7 @@ public without sharing class D4signDocumentTriggerHandler extends TriggerHandler
         Set<Id> documentIds = new Set<Id>();
 
         for (D4signDocument__c document : documents) {
-            if (document.Id != null && document.integrar__c) {
+            if (document.Id != null && document.ClicksignIntegrar__c) {
                 documentIds.add(document.Id);
             }
         }

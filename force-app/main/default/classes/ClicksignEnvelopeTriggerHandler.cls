@@ -8,6 +8,19 @@ public without sharing class ClicksignEnvelopeTriggerHandler extends TriggerHand
         enqueueIntegration(Trigger.new);
     }
 
+    public override void afterDelete() {
+        // ======================================
+        // ENQUEUE DELETE
+        // ======================================
+        System.enqueueJob(
+            new ClicksignEnvelopeQueueableIntegration(
+                new List<Id>(Trigger.oldMap.keySet()),
+                true
+            )
+        );
+    }
+
+
     private static void enqueueIntegration(List<ClicksignEnvelope__c> envelopes) {
 
         Set<Id> envelopeIds = new Set<Id>();
@@ -24,7 +37,8 @@ public without sharing class ClicksignEnvelopeTriggerHandler extends TriggerHand
         if (!envelopeIds.isEmpty()) {
             System.enqueueJob(
                 new ClicksignEnvelopeQueueableIntegration(
-                    new List<Id>(envelopeIds)
+                    new List<Id>(envelopeIds),
+                    false
                 )
             );
         }

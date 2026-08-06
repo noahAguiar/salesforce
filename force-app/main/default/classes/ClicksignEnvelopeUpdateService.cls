@@ -163,4 +163,46 @@ public class ClicksignEnvelopeUpdateService {
         // INSERT DO LOGGER (SEMPRE RODA)
         logger.doInsert();
     }
+
+    public static void deleteClicksignEnvelopes(List<ClicksignEnvelope__c> envelopes) {
+        Logger logger = new Logger();
+
+        for(ClicksignEnvelope__c envelope : envelopes) {
+            try {
+                if (String.isBlank(envelope.ClicksignIDExterno__c)) continue;
+
+                CalloutDTO result = ClicksignRequest.deleteEnvelope(
+                    envelope.ClicksignIDExterno__c
+                );
+
+                logger
+                    .setIntegrationName('Clicksign')
+                    .setOperation('Delete envelope')
+                    .setApexClass('ClicksignEnvelopeUpdateService')
+                    .setApexMethod('deleteClicksignEnvelopes')
+                    .setEndpoint(result.endpoint)
+                    .setMethod(result.method)
+                    .setRequestBody(result.request != null ? result.request.getBody() : null)
+                    .setResponseBody(result.responseBody)
+                    .setStatusCode(result.statusCode)
+                    .setDurationMs(result.durationMs)
+                    .setExecutedAt(result.executedAt)
+                    .setSuccess(result.success)
+                    .add();
+
+            } catch (Exception e){
+
+                logger
+                    .setIntegrationName('Clicksign')
+                    .setOperation('Erro delete envelope')
+                    .setApexClass('ClicksignEnvelopeUpdateService')
+                    .setApexMethod('deleteClicksignEnvelopes')
+                    .setClicksignEnvelope(envelope.Id)
+                    .setSuccess(false)
+                    .setErrorMessage(e.getMessage())
+                    .setexceptionStackTrace(e.getStackTraceString())
+                    .add();
+            }
+        }
+    }
 }

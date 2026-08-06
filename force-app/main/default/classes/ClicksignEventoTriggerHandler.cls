@@ -43,7 +43,7 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
 
         if (!documentKeys.isEmpty()) {
             for (ClicksignDocumento__c doc : [
-                SELECT Id, Document_id__c, Status__c, Envelope__c, Integrar__c
+                SELECT Id, Document_id__c, Status__c, Envelope__c, ClicksignIntegrar__c
                 FROM ClicksignDocumento__c
                 WHERE Document_id__c IN :documentKeys
             ]) {
@@ -68,7 +68,7 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
 
         if (!envelopeIds.isEmpty()) {
             envelopeMap = new Map<Id, ClicksignEnvelope__c>([
-                SELECT Id, Fase__c, Download__c, Visualizado__c, Integrar__c
+                SELECT Id, Fase__c, Download__c, Visualizado__c, ClicksignIntegrar__c
                 FROM ClicksignEnvelope__c
                 WHERE Id IN :envelopeIds
             ]);
@@ -84,11 +84,11 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
 
         if (!signerKeys.isEmpty()) {
             for (ClicksignSignatario__c s : [
-                SELECT Id, Signer_id__c, Assinou__c, Integrar__c
+                SELECT Id, ClicksignIDExterno__c, Assinou__c, ClicksignIntegrar__c
                 FROM ClicksignSignatario__c
-                WHERE Signer_id__c IN :signerKeys
+                WHERE ClicksignIDExterno__c IN :signerKeys
             ]) {
-                signerMap.put(s.Signer_id__c, s);
+                signerMap.put(s.ClicksignIDExterno__c, s);
             }
         }
 
@@ -135,13 +135,13 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
 
                     if (doc != null) {
                         doc.Status__c = 'canceled';
-                        doc.Integrar__c = false;
+                        doc.ClicksignIntegrar__c = false;
                         docsToUpdate.add(doc);
                     }
 
                     if (env != null) {
                         env.Fase__c = 'Cancelado';
-                        env.Integrar__c = false;
+                        env.ClicksignIntegrar__c = false;
                         envsToUpdate.add(env);
                     }
                 }
@@ -153,14 +153,14 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
 
                     if (doc != null) {
                         doc.Status__c = 'closed';
-                        doc.Integrar__c = false;
+                        doc.ClicksignIntegrar__c = false;
                         docsToUpdate.add(doc);
                     }
 
                     if (env != null) {
                         env.Fase__c = 'Finalizado';
                         env.Download__c = '/apex/ClicksignVisualizarDocumento?docId=' + doc.Id; // preencher depois de criar a classe de visualizar documento com: /apex/ClicksignVisualizarDocumento?docId= doc.Id
-                        env.Integrar__c = false;
+                        env.ClicksignIntegrar__c = false;
                         envsToUpdate.add(env);
                     }
                 }
@@ -174,7 +174,7 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
 
                     if (signer != null) {
                         signer.Assinou__c = true;
-                        signer.Integrar__c = false;
+                        signer.ClicksignIntegrar__c = false;
                         signersToUpdate.add(signer);
                     }
                 }
@@ -186,7 +186,7 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
 
                     if (env != null) {
                         env.Visualizado__c = true;
-                        env.Integrar__c = false;
+                        env.ClicksignIntegrar__c = false;
                         envsToUpdate.add(env);
                     }
                 }

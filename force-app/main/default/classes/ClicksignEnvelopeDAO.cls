@@ -22,7 +22,7 @@ public with sharing class ClicksignEnvelopeDAO {
                     ClicksignStatus__c,
                     ClicksignVisualizado__c,
                     ClicksignContentDocumentId__c,
-                    ClicksignIntegrar__c
+                    ClicksignClicksignIntegrar__c
                FROM ClicksignEnvelope__c
                WHERE Id = :ClicksignEnvelopeId
         ];
@@ -46,7 +46,7 @@ public with sharing class ClicksignEnvelopeDAO {
                     ClicksignStatus__c,
                     ClicksignVisualizado__c,
                     ClicksignContentDocumentId__c,
-                    ClicksignIntegrar__c
+                    ClicksignClicksignIntegrar__c
                FROM ClicksignEnvelope__c
                WHERE Id IN :ClicksignEnvelopeIds
         ];

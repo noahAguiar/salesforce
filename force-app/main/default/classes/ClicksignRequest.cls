@@ -358,8 +358,7 @@ public with sharing class ClicksignRequest {
         Boolean hasDocumentation,
         Boolean locationRequiredEnabled,
         Boolean refusable,
-        Integer groupNumber,
-        Map<String, Object> communicateEvents
+        Integer groupNumber
     ){
         AssinaturaDigital__mdt settings = getClicksignSettings();
 
@@ -371,8 +370,7 @@ public with sharing class ClicksignRequest {
             'documentation' => documentation,
             'has_documentation' => hasDocumentation,
             'location_required_enabled' => locationRequiredEnabled,
-            'refusable' => refusable,
-            'communicate_events' => communicateEvents
+            'refusable' => refusable
         };
 
         // Group é opcional
@@ -449,9 +447,6 @@ public with sharing class ClicksignRequest {
         String signerId
     ){
         AssinaturaDigital__mdt settings = getClicksignSettings();
-
-        // Garante que o action esteja presente
-        attributes.put('action', action);
 
         Map<String, Object> payload = new Map<String, Object>{
             'data' => new Map<String, Object>{
