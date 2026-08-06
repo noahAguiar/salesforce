@@ -32,7 +32,7 @@ public with sharing class D4signDocumentDAO {
                         EnviarPara__c,
                         sign_limit_date__c,
                         motivo_cancelamento__c,
-                        integrar__c,
+                        ClicksignIntegrar__c,
                         reenviarlink__c,
                         cancelarDocumento__c,
                         ativar__c
@@ -66,7 +66,7 @@ public with sharing class D4signDocumentDAO {
                         EnviarPara__c,
                         sign_limit_date__c,
                         motivo_cancelamento__c,
-                        integrar__c,
+                        ClicksignIntegrar__c,
                         reenviarlink__c,
                         cancelarDocumento__c,
                         ativar__c

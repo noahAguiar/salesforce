@@ -10,7 +10,7 @@ public with sharing class ClicksignLoteService {
         for (Integer i = 1; i <= quantidade; i++) {
             envelopes.add(new ClicksignEnvelope__c(
                 Name = 'Envelope Teste ' + Datetime.now().getTime() + '_' + i,
-                Integrar__c = true,
+                ClicksignIntegrar__c = true,
                 Status__c = 'draft',
                 ContentDocumentId__c = '069bm00000KLOLaAAP',
                 Block_after_refusal__c = true,
@@ -51,7 +51,7 @@ public with sharing class ClicksignLoteService {
 
             docs.add(new ClicksignDocumento__c(
                 Name = 'Documento ' + i + '.pdf',
-                Integrar__c = true,
+                ClicksignIntegrar__c = true,
                 Status__c = 'draft',
                 Envelope__c = env.Id, 
                 ContentDocumentId__c = '069bm00000KLOLaAAP'
@@ -86,7 +86,7 @@ public with sharing class ClicksignLoteService {
 
             signers.add(new ClicksignSignatario__c(
                 Name = 'Signatário Teste',
-                Integrar__c = true,
+                ClicksignIntegrar__c = true,
                 Envelope__c = env.Id,
                 Role__c = 'sign',
                 Auth__c = 'handwritten',

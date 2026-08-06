@@ -48,7 +48,7 @@ public with sharing class D4signLoteService {
                 D4signAct__c = '1',
                 D4signEmail__c = 'email' + i + '@teste.com',
                 documentId__c = bin.DocumentId__c, // ainda necessário pra API
-                Integrar__c = true
+                ClicksignIntegrar__c = true
             ));
 
             i++;
@@ -111,7 +111,7 @@ public with sharing class D4signLoteService {
                 D4signWorkFlow__c = '1',
                 EnviarPara__c = 'Email',
                 Fase__c = '1 - Processando',
-                Integrar__c = true,
+                ClicksignIntegrar__c = true,
                 Ativar__c = true,
                 language__c = 'pt',
                 sign_limit_date__c = Date.today().addDays(7)

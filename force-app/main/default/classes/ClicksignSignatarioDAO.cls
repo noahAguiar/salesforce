@@ -8,21 +8,17 @@ public with sharing class ClicksignSignatarioDAO {
     public ClicksignSignatario__c getById(Id ClicksignSignatarioId) {
         return[SELECT Id,
                     Name,
-                    Signer_id__c,
-                    integrar__c,
-                    communicateEvents__c,
-                    envelope__r.envelope_id__c,
-                    email__c,
-                    Phone_number__c,
-                    birthday__c,
-                    documentation__c,
-                    Has_documentation__c,
-                    Location_required_enabled__c,
-                    refusable__c,
-                    Group__c,
-                    DeletarSignatario__c,
-                    Auth__c,
-                    Role__c
+                    ClicksignIDExterno__c,
+                    ClicksignIntegrar__c,
+                    ClicksignEnvelope__r.ClicksignIDExterno__c,
+                    ClicksignEmail__c,
+                    ClicksignPhone_number__c,
+                    ClicksignBirthday__c,
+                    ClicksignDocumentation__c,
+                    ClicksignHas_documentation__c,
+                    ClicksignLocation_required_enabled__c,
+                    ClicksignRefusable__c,
+                    ClicksignGroup__c
                FROM ClicksignSignatario__c
                WHERE Id = :ClicksignSignatarioId
         ];
@@ -31,21 +27,17 @@ public with sharing class ClicksignSignatarioDAO {
     public List<ClicksignSignatario__c> getByIds(Set<Id> ClicksignSignatarioIds){
         return[SELECT Id,
                     Name,
-                    Signer_id__c,
-                    integrar__c,
-                    communicateEvents__c,
-                    envelope__r.envelope_id__c,
-                    email__c,
-                    Phone_number__c,
-                    birthday__c,
-                    documentation__c,
-                    Has_documentation__c,
-                    Location_required_enabled__c,
-                    refusable__c,
-                    Group__c,
-                    DeletarSignatario__c,
-                    Auth__c,
-                    Role__c
+                    ClicksignIDExterno__c,
+                    ClicksignIntegrar__c,
+                    ClicksignEnvelope__r.ClicksignIDExterno__c,
+                    ClicksignEmail__c,
+                    ClicksignPhone_number__c,
+                    ClicksignBirthday__c,
+                    ClicksignDocumentation__c,
+                    ClicksignHas_documentation__c,
+                    ClicksignLocation_required_enabled__c,
+                    ClicksignRefusable__c,
+                    ClicksignGroup__c
                FROM ClicksignSignatario__c
                WHERE Id IN :ClicksignSignatarioIds
         ];

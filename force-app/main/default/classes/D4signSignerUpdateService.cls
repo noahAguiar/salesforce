@@ -14,7 +14,7 @@ public class D4signSignerUpdateService {
                 // ======================================
                 // 1 - CRIAR SIGNATÁRIO
                 // ======================================
-                if (signer.D4sign_key_signer__c == null && signer.Integrar__c) {
+                if (signer.D4sign_key_signer__c == null && signer.ClicksignIntegrar__c) {
 
                     Map<String, String> payload = toD4signPayload(signer);
 
@@ -26,7 +26,7 @@ public class D4signSignerUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Criar signatário')
-                        .setClass('D4signSignerUpdateService')
+                        .setApexClass('D4signSignerUpdateService')
                         .setApexMethod('integrateD4signSigners')
                         .setD4signSigner(signer.Id)
                         .setEndpoint(result.endpoint)
@@ -71,7 +71,7 @@ public class D4signSignerUpdateService {
                 // 2 - EDITAR SIGNATÁRIO
                 // ======================================
                 else if (signer.D4sign_key_signer__c != null
-                      && signer.Integrar__c
+                      && signer.ClicksignIntegrar__c
                       && !signer.DeletarSignatario__c) {
                 
                     result = D4signRequest.editSigner(
@@ -84,7 +84,7 @@ public class D4signSignerUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Editar signatário')
-                        .setClass('D4signSignerUpdateService')
+                        .setApexClass('D4signSignerUpdateService')
                         .setApexMethod('integrateD4signSigners')
                         .setD4signSigner(signer.Id)
                         .setEndpoint(result.endpoint)
@@ -109,7 +109,7 @@ public class D4signSignerUpdateService {
                 // 3 - DELETAR SIGNATÁRIO
                 // ======================================
                 else if (signer.D4sign_key_signer__c != null
-                      && signer.Integrar__c
+                      && signer.ClicksignIntegrar__c
                       && signer.DeletarSignatario__c) {
                 
                     result = D4signRequest.deleteSigner(
@@ -121,7 +121,7 @@ public class D4signSignerUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Deletar signatário')
-                        .setClass('D4signSignerUpdateService')
+                        .setApexClass('D4signSignerUpdateService')
                         .setApexMethod('integrateD4signSigners')
                         .setD4signSigner(signer.Id)
                         .setEndpoint(result.endpoint)
@@ -140,7 +140,7 @@ public class D4signSignerUpdateService {
                         Id = signer.Id,
                         D4sign_key_signer__c = null,
                         DeletarSignatario__c = false,
-                        Integrar__c = false
+                        ClicksignIntegrar__c = false
                     ));
                 }
 
@@ -149,7 +149,7 @@ public class D4signSignerUpdateService {
                 logger
                     .setIntegrationName('D4sign')
                     .setOperation('Erro signatário')
-                    .setClass('D4signSignerUpdateService')
+                    .setApexClass('D4signSignerUpdateService')
                     .setApexMethod('integrateD4signSigners')
                     .setD4signSigner(signer.Id)
                     .setSuccess(false)

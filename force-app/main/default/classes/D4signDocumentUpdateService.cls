@@ -16,7 +16,7 @@ public class D4signDocumentUpdateService {
                 // ======================================
                 // 1 - ENVIO PARA ASSINATURA
                 // ======================================
-                if (doc.Integrar__c && doc.Ativar__c) {
+                if (doc.ClicksignIntegrar__c && doc.Ativar__c) {
 
                     String signLimitDate =
                         formatDateToDDMMYYYY(doc.sign_limit_date__c);
@@ -32,7 +32,7 @@ public class D4signDocumentUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Enviar para assinatura')
-                        .setClass('D4signDocumentUpdateService')
+                        .setApexClass('D4signDocumentUpdateService')
                         .setApexMethod('integrateD4signDocuments')
                         .setD4signDocument(doc.Id)
                         .setEndpoint(result.endpoint)
@@ -54,7 +54,7 @@ public class D4signDocumentUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Criar webhook')
-                        .setClass('D4signDocumentUpdateService')
+                        .setApexClass('D4signDocumentUpdateService')
                         .setApexMethod('integrateD4signDocuments')
                         .setD4signDocument(doc.Id)
                         .setEndpoint(result2.endpoint)
@@ -79,7 +79,7 @@ public class D4signDocumentUpdateService {
                 // ======================================
                 // 2 - REENVIO DE LINK
                 // ======================================
-                else if (doc.Integrar__c && doc.ReenviarLink__c) {
+                else if (doc.ClicksignIntegrar__c && doc.ReenviarLink__c) {
 
                     String destino =
                         doc.EnviarPara__c == 'Email'
@@ -95,7 +95,7 @@ public class D4signDocumentUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Reenviar link')
-                        .setClass('D4signDocumentUpdateService')
+                        .setApexClass('D4signDocumentUpdateService')
                         .setApexMethod('integrateD4signDocuments')
                         .setD4signDocument(doc.Id)
                         .setEndpoint(result.endpoint)
@@ -119,7 +119,7 @@ public class D4signDocumentUpdateService {
                 // ======================================
                 // 3 - CANCELAR DOCUMENTO
                 // ======================================
-                else if (doc.Integrar__c && doc.CancelarDocumento__c) {
+                else if (doc.ClicksignIntegrar__c && doc.CancelarDocumento__c) {
 
                     result = D4signRequest.cancelDocument(
                         doc.D4sign_BinaryFile__r.documentId__c,
@@ -129,7 +129,7 @@ public class D4signDocumentUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Cancelar documento')
-                        .setClass('D4signDocumentUpdateService')
+                        .setApexClass('D4signDocumentUpdateService')
                         .setApexMethod('integrateD4signDocuments')
                         .setD4signDocument(doc.Id)
                         .setEndpoint(result.endpoint)
@@ -148,7 +148,7 @@ public class D4signDocumentUpdateService {
                         Id = doc.Id,
                         CancelarDocumento__c = false,
                         Fase__c = '6 - Cancelado',
-                        Integrar__c = false
+                        ClicksignIntegrar__c = false
                     ));
                 }
 
@@ -157,7 +157,7 @@ public class D4signDocumentUpdateService {
                 logger
                     .setIntegrationName('D4sign')
                     .setOperation('Erro documento')
-                    .setClass('D4signDocumentUpdateService')
+                    .setApexClass('D4signDocumentUpdateService')
                     .setApexMethod('integrateD4signDocuments')
                     .setD4signDocument(doc.Id)
                     .setSuccess(false)

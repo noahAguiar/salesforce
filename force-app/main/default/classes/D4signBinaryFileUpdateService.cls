@@ -29,7 +29,7 @@ public class D4signBinaryFileUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Upload documento principal')
-                        .setClass('D4signBinaryFileUpdateService')
+                        .setApexClass('D4signBinaryFileUpdateService')
                         .setApexMethod('integrateD4signBinaryFiles')
                         .setD4signBinaryFile(binaryFile.Id)
                         .setEndpoint(result.endpoint)
@@ -80,7 +80,7 @@ public class D4signBinaryFileUpdateService {
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Upload documento filho')
-                        .setClass('D4signBinaryFileUpdateService')
+                        .setApexClass('D4signBinaryFileUpdateService')
                         .setApexMethod('integrateD4signBinaryFiles')
                         .setD4signBinaryFile(binaryFile.Id)
                         .setEndpoint(result.endpoint)
@@ -106,7 +106,7 @@ public class D4signBinaryFileUpdateService {
                 logger
                     .setIntegrationName('D4sign')
                     .setOperation('Erro binary file')
-                    .setClass('D4signBinaryFileUpdateService')
+                    .setApexClass('D4signBinaryFileUpdateService')
                     .setApexMethod('integrateD4signBinaryFiles')
                     .setD4signBinaryFile(binaryFile.Id)
                     .setSuccess(false)

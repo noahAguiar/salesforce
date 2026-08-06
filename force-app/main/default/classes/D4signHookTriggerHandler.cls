@@ -54,7 +54,7 @@ public without sharing class D4signHookTriggerHandler extends TriggerHandler {
 
         // Busca os signatários
         List<D4signSigner__c> signers = [
-            SELECT Id, D4signEmail__c, documentId__c, Assinou__c, Cancelou__c, Integrar__c
+            SELECT Id, D4signEmail__c, documentId__c, Assinou__c, Cancelou__c, ClicksignIntegrar__c
             FROM D4signSigner__c
             WHERE D4signEmail__c IN :emails
             AND documentId__c IN :uuids
@@ -74,7 +74,7 @@ public without sharing class D4signHookTriggerHandler extends TriggerHandler {
                     signer.Cancelou__c = true;
                 }
 
-                signer.Integrar__c = false;
+                signer.ClicksignIntegrar__c = false;
 
                 signersToUpdate.add(signer);
             }

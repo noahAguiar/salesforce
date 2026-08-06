@@ -18,7 +18,7 @@ public without sharing class ClicksignDocumentoTriggerHandler extends TriggerHan
         Set<Id> documentoIds = new Set<Id>();
 
         for (ClicksignDocumento__c documento : documentos) {
-            if (documento.Id != null && documento.ClicksignIntegrar__c) {
+            if (documento.Id != null && documento.ClicksignClicksignIntegrar__c) {
                 documentoIds.add(documento.Id);
             }
         }

@@ -18,7 +18,7 @@ public without sharing class D4signSignerTriggerHandler extends TriggerHandler {
         Set<Id> signerIds = new Set<Id>();
 
         for (D4signSigner__c signer : signers) {
-            if (signer.Id != null && signer.integrar__c) {
+            if (signer.Id != null && signer.ClicksignIntegrar__c) {
                 signerIds.add(signer.Id);
             }
         }
