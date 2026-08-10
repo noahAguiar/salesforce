@@ -31,14 +31,14 @@ global with sharing class ClicksignWebhook {
                 String status = (String) document.get('status');
                 
                 ClicksignEvento__c evento = new ClicksignEvento__c();
-                evento.EventName__c = eventName;
-                evento.OccurredAt__c = occurredAt;
-                evento.DocumentKey__c = documentKey;
-                evento.StatusDocument__c = status;
-                evento.OriginalFileURL__c = (String) downloads.get('original_file_url');
-                evento.LinkDownload__c = (String) downloads.get('signed_file_url');
-                evento.ZipedFileURL__c = (String) downloads.get('ziped_file_url');
-                evento.Response__c = requestBody;
+                evento.Name = eventName;
+                evento.ClicksignOccurredAt__c = occurredAt;
+                evento.ClicksignDocumentKey__c = documentKey;
+                evento.ClicksignStatusDocument__c = status;
+                evento.ClicksignOriginalFileURL__c = (String) downloads.get('original_file_url');
+                evento.ClicksignLinkDownload__c = (String) downloads.get('signed_file_url');
+                evento.ClicksignZipedFileURL__c = (String) downloads.get('ziped_file_url');
+                evento.ClicksignResponse__c = requestBody;
                 
                 Map<String, Object> dataEvent = (Map<String, Object>) event.get('data');
                 
@@ -47,39 +47,39 @@ global with sharing class ClicksignWebhook {
                     List<Object> signersList = (List<Object>) dataEvent.get('signers');
                     if (!signersList.isEmpty()) {
                         Map<String, Object> signer = (Map<String, Object>) signersList[0];
-                        evento.SignerKey__c = String.valueOf(signer.get('key'));
-                        evento.SignerName__c = String.valueOf(signer.get('name'));
-                        evento.SignerEmail__c = String.valueOf(signer.get('email'));
-                        evento.SignerBirthday__c = String.valueOf(signer.get('birthday'));
-                        evento.SignerDocumentation__c = String.valueOf(signer.get('documentation'));
-                        evento.SignerPhone__c = String.valueOf(signer.get('phone_number'));
-                        evento.SignerCommunicateBy__c = String.valueOf(signer.get('communicate_by'));
-                        evento.SignerAddress__c = String.valueOf(signer.get('address'));
-                        evento.SignerLatitude__c = signer.containsKey('latitude') ? String.valueOf(signer.get('latitude')) : null;
-                        evento.SignerLongitude__c = signer.containsKey('longitude') ? String.valueOf(signer.get('longitude')) : null;
+                        evento.ClicksignSignerKey__c = String.valueOf(signer.get('key'));
+                        evento.ClicksignSignerName__c = String.valueOf(signer.get('name'));
+                        evento.ClicksignSignerEmail__c = String.valueOf(signer.get('email'));
+                        evento.ClicksignSignerBirthday__c = String.valueOf(signer.get('birthday'));
+                        evento.ClicksignSignerDocumentation__c = String.valueOf(signer.get('documentation'));
+                        evento.ClicksignSignerPhone__c = String.valueOf(signer.get('phone_number'));
+                        evento.ClicksignSignerCommunicateBy__c = String.valueOf(signer.get('communicate_by'));
+                        evento.ClicksignSignerAddress__c = String.valueOf(signer.get('address'));
+                        evento.ClicksignSignerLatitude__c = signer.containsKey('latitude') ? String.valueOf(signer.get('latitude')) : null;
+                        evento.ClicksignSignerLongitude__c = signer.containsKey('longitude') ? String.valueOf(signer.get('longitude')) : null;
                     }
                 }
                 
                 // Tratamento para eventos com 'signer' (objeto único)
                 else if (dataEvent != null && dataEvent.containsKey('signer')) {
                     Map<String, Object> signer = (Map<String, Object>) dataEvent.get('signer');
-                    evento.SignerKey__c = String.valueOf(signer.get('key'));
-                    evento.SignerName__c = String.valueOf(signer.get('name'));
-                    evento.SignerEmail__c = String.valueOf(signer.get('email'));
-                    evento.SignerBirthday__c = String.valueOf(signer.get('birthday'));
-                    evento.SignerDocumentation__c = String.valueOf(signer.get('documentation'));
-                    evento.SignerPhone__c = String.valueOf(signer.get('phone_number'));
-                    evento.SignerCommunicateBy__c = String.valueOf(signer.get('communicate_by'));
-                    evento.SignerAddress__c = String.valueOf(signer.get('address'));
-                    evento.SignerLatitude__c = signer.containsKey('latitude') ? String.valueOf(signer.get('latitude')) : null;
-                    evento.SignerLongitude__c = signer.containsKey('longitude') ? String.valueOf(signer.get('longitude')) : null;
+                    evento.ClicksignSignerKey__c = String.valueOf(signer.get('key'));
+                    evento.ClicksignSignerName__c = String.valueOf(signer.get('name'));
+                    evento.ClicksignSignerEmail__c = String.valueOf(signer.get('email'));
+                    evento.ClicksignSignerBirthday__c = String.valueOf(signer.get('birthday'));
+                    evento.ClicksignSignerDocumentation__c = String.valueOf(signer.get('documentation'));
+                    evento.ClicksignSignerPhone__c = String.valueOf(signer.get('phone_number'));
+                    evento.ClicksignSignerCommunicateBy__c = String.valueOf(signer.get('communicate_by'));
+                    evento.ClicksignSignerAddress__c = String.valueOf(signer.get('address'));
+                    evento.ClicksignSignerLatitude__c = signer.containsKey('latitude') ? String.valueOf(signer.get('latitude')) : null;
+                    evento.ClicksignSignerLongitude__c = signer.containsKey('longitude') ? String.valueOf(signer.get('longitude')) : null;
                 }
                 
                 // Tratamento para recusa
                 if (eventName == 'refusal') {
                     Map<String, Object> refusal = (Map<String, Object>) dataEvent.get('refusal');
-                    evento.RefusalReasons__c = String.join((List<String>) refusal.get('reasons'), ',');
-                    evento.RefusalComment__c = String.valueOf(refusal.get('comment'));
+                    evento.ClicksignRefusalReasons__c = String.join((List<String>) refusal.get('reasons'), ',');
+                    evento.ClicksignRefusalComment__c = String.valueOf(refusal.get('comment'));
                 }
                 
                 insert evento;
@@ -90,7 +90,7 @@ global with sharing class ClicksignWebhook {
                 
             } else {
                 ClicksignEvento__c evento = new ClicksignEvento__c();
-                evento.Response__c = 'ASSINATURA INVÁLIDA';
+                evento.ClicksignResponse__c = 'ASSINATURA INVÁLIDA';
                 insert evento;
                 
                 System.debug('Assinatura inválida. Webhook rejeitado.');
@@ -105,7 +105,7 @@ global with sharing class ClicksignWebhook {
             resp.responseBody = Blob.valueOf('Error: ' + e.getMessage());
             
             ClicksignEvento__c evento = new ClicksignEvento__c();
-            evento.Response__c = 'ERRO AO PROCESSAR WEBHOOK: ' + e.getMessage();
+            evento.ClicksignResponse__c = 'ERRO AO PROCESSAR WEBHOOK: ' + e.getMessage();
             insert evento;
         }
     }
