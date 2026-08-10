@@ -567,7 +567,8 @@ public with sharing class ClicksignRequest {
 
     public static CalloutDTO postNotification(
         String envelopeId,
-        String signerId
+        String signerId,
+        String message
     ){
         AssinaturaDigital__mdt settings = getClicksignSettings();
 
@@ -595,7 +596,7 @@ public with sharing class ClicksignRequest {
 
         
         Map<String, Object> attributes = new Map<String, Object>{
-            'message' => null
+            'message' => message
         };
         
         Map<String, Object> payload = new Map<String, Object>{
