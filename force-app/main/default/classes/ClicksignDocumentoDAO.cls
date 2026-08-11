@@ -8,11 +8,13 @@ public with sharing class ClicksignDocumentoDAO {
         return[ SELECT Id,
                         Name,
                         ClicksignContent_base64__c,
-                        ClicksignClicksignIntegrar__c,
+                        ClicksignIntegrar__c,
                         ClicksignIDExterno__c,
                         ClicksignEnvelope__r.ClicksignIDExterno__c,
                         ClicksignEnvelope__c,
-                        ClicksignStatus__c
+                        ClicksignStatus__c,
+                        ClicksignExtensao__c,
+                        ClicksignFilename__c
                 FROM ClicksignDocumento__c
                 WHERE Id = :ClicksignDocumentoId
         ];
@@ -22,11 +24,13 @@ public with sharing class ClicksignDocumentoDAO {
         return[ SELECT Id,
                         Name,
                         ClicksignContent_base64__c,
-                        ClicksignClicksignIntegrar__c,
+                        ClicksignIntegrar__c,
                         ClicksignIDExterno__c,
                         ClicksignEnvelope__r.ClicksignIDExterno__c,
                         ClicksignEnvelope__c,
-                        ClicksignStatus__c
+                        ClicksignStatus__c,
+                        ClicksignExtensao__c,
+                        ClicksignFilename__c
                 FROM ClicksignDocumento__c
                 WHERE Id IN :ClicksignDocumentoIds
         ];

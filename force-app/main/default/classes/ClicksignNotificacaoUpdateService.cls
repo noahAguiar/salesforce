@@ -72,5 +72,11 @@ public class ClicksignNotificacaoUpdateService {
                     .add();
             }
         }
+
+        if (!updates.isEmpty()){
+            update updates;
+        }
+
+        logger.doInsert();
     }
 }

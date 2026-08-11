@@ -75,6 +75,12 @@ public with sharing class ClicksignQualificacaoUpdateService {
                     .add();
             }
         }
+
+        if (!updates.isEmpty()){
+            update updates;
+        }
+
+        logger.doInsert();
     }
 
 
@@ -124,5 +130,6 @@ public with sharing class ClicksignQualificacaoUpdateService {
                     .add();
             }
         }
+        logger.doInsert();
     }
 }

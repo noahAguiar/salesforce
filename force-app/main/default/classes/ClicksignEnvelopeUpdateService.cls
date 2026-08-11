@@ -110,32 +110,32 @@ public class ClicksignEnvelopeUpdateService {
                         ClicksignStatus__c = 'running'
                     ));
 
-                    // notificação
-                    List<ClicksignSignatario__c> signers =
-                        ClicksignEnvelopeDAO.getInstance().getSignersByEnvelope(envelope.Id);
+                    // notificação removida do fluxo de ativação do envelope
+                    // List<ClicksignSignatario__c> signers =
+                    //     ClicksignEnvelopeDAO.getInstance().getSignersByEnvelope(envelope.Id);
 
-                    if (!signers.isEmpty()) {
+                    // if (!signers.isEmpty()) {
 
-                        result2 = ClicksignRequest.postNotification(
-                            envelope.ClicksignIDExterno__c,
-                            signers[0].ClicksignIDExterno__c
-                        );
+                    //     result2 = ClicksignRequest.postNotification(
+                    //         envelope.ClicksignIDExterno__c,
+                    //         signers[0].ClicksignIDExterno__c
+                    //     );
 
-                        logger
-                            .setIntegrationName('Clicksign')
-                            .setOperation('Notificação')
-                            .setApexClass('ClicksignEnvelopeUpdateService')
-                            .setApexMethod('integrateClicksignEnvelopes')
-                            .setClicksignEnvelope(envelope.Id)
-                            .setEndpoint(result2.endpoint)
-                            .setMethod(result2.method)
-                            .setResponseBody(result2.responseBody)
-                            .setStatusCode(result2.statusCode)
-                            .setDurationMs(result2.durationMs)
-                            .setExecutedAt(result2.executedAt)
-                            .setSuccess(result2.success)
-                            .add();
-                    }
+                    //     logger
+                    //         .setIntegrationName('Clicksign')
+                    //         .setOperation('Notificação')
+                    //         .setApexClass('ClicksignEnvelopeUpdateService')
+                    //         .setApexMethod('integrateClicksignEnvelopes')
+                    //         .setClicksignEnvelope(envelope.Id)
+                    //         .setEndpoint(result2.endpoint)
+                    //         .setMethod(result2.method)
+                    //         .setResponseBody(result2.responseBody)
+                    //         .setStatusCode(result2.statusCode)
+                    //         .setDurationMs(result2.durationMs)
+                    //         .setExecutedAt(result2.executedAt)
+                    //         .setSuccess(result2.success)
+                    //         .add();
+                    // }
                 }
 
             } catch (Exception e) {

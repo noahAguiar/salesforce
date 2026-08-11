@@ -16,7 +16,7 @@ public class ClicksignDocumentoUpdateService {
                 // ======================================
                 // VALIDAÇÃO INICIAL
                 // ======================================
-                if (String.isBlank(documento.ClicksignContent_base64__c) || !documento.ClicksignClicksignIntegrar__c) {
+                if (String.isBlank(documento.ClicksignContent_base64__c) || !documento.ClicksignIntegrar__c) {
                     continue;
                 }
 
@@ -29,7 +29,7 @@ public class ClicksignDocumentoUpdateService {
 
                     result = ClicksignRequest.postDocument(
                         documento.ClicksignEnvelope__r.ClicksignIDExterno__c,
-                        documento.Name,
+                        documento.ClicksignFilename__c,
                         base64
                     );
 
@@ -98,13 +98,13 @@ public class ClicksignDocumentoUpdateService {
                     // update documento
                     docUpdates.add(new ClicksignDocumento__c(
                         Id = documento.Id,
-                        ClicksignClicksignIntegrar__c = false
+                        ClicksignIntegrar__c = false
                     ));
 
                     // update envelope
                     envUpdates.add(new ClicksignEnvelope__c(
                         Id = documento.ClicksignEnvelope__c,
-                        ClicksignClicksignIntegrar__c = false,
+                        ClicksignIntegrar__c = false,
                         ClicksignStatus__c = 'canceled'
                     ));
                 }
