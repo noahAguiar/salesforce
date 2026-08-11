@@ -79,6 +79,12 @@ public class ClicksignSignatarioUpdateService {
                     .add();
             }
         }
+
+        if (!updates.isEmpty()){
+            update updates;
+        }
+
+        logger.doInsert();
     }
 
     public static void deleteClicksignSignatarios( List<ClicksignSignatario__c> signatarios, Map<Id, String> envelopeExternalIdBySignatarioId) {

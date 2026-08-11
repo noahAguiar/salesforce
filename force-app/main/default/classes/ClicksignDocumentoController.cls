@@ -8,8 +8,8 @@ public class ClicksignDocumentoController {
     }
 
     public ClicksignDocumentoController() {
-        String docId = ApexPages.currentPage().getParameters().get('docId');
-        ClicksignDocumento__c doc = [SELECT Id, ClicksignEnvelope__r.ClicksignIDExterno__c, ClickSignIDExterno__c FROM ClicksignDocumento__c WHERE Id = :docId LIMIT 1];
+        String envId = ApexPages.currentPage().getParameters().get('envId');
+        ClicksignEnvelope__c env = [SELECT Id, ClickSignIDExterno__c, ClicksignDocumentKey__c FROM ClicksignEnvelope__c WHERE Id = :envId LIMIT 1];
 
         AssinaturaDigital__mdt clicksignSettings = getClicksignSettings();
 
@@ -20,7 +20,7 @@ public class ClicksignDocumentoController {
         String token = clicksignSettings.token__c;
         
         HttpRequest req = new HttpRequest();
-        req.setEndpoint(endpoint + 'envelopes/' + doc.ClicksignEnvelope__r.ClicksignIDExterno__c + '/documents/' + doc.ClickSignIDExterno__c);
+        req.setEndpoint(endpoint + 'envelopes/' + env.ClicksignIDExterno__c + '/documents/' + env.ClicksignDocumentKey__c);
         req.setMethod('GET');
         req.setHeader('Authorization', token);
         req.setHeader('Accept', 'application/vnd.api+json');

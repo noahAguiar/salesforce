@@ -1,5 +1,5 @@
 @RestResource(urlMapping='/api/clicksign/*')
-global with sharing class ClicksignWebhook {
+global without sharing class ClicksignWebhook {
     
     @HttpPost
     global static void handlePost() {
@@ -29,6 +29,9 @@ global with sharing class ClicksignWebhook {
                 String occurredAt = (String) event.get('occurred_at');
                 String documentKey = (String) document.get('key');
                 String status = (String) document.get('status');
+
+                //BUSCAR ID DO ENVELOPE PARA ATUALIZAR O CAMPO CLICKSIGNENVELOPE__C DO EVENTO
+                String envelopeId = [SELECT ClicksignEnvelope__c FROM ClicksignDocumento__c WHERE ClicksignIDExterno__c = :documentKey LIMIT 1].ClicksignEnvelope__c;
                 
                 ClicksignEvento__c evento = new ClicksignEvento__c();
                 evento.Name = eventName;
@@ -38,6 +41,7 @@ global with sharing class ClicksignWebhook {
                 evento.ClicksignOriginalFileURL__c = (String) downloads.get('original_file_url');
                 evento.ClicksignLinkDownload__c = (String) downloads.get('signed_file_url');
                 evento.ClicksignZipedFileURL__c = (String) downloads.get('ziped_file_url');
+                evento.ClicksignEnvelope__c = envelopeId;
                 evento.ClicksignResponse__c = requestBody;
                 
                 Map<String, Object> dataEvent = (Map<String, Object>) event.get('data');

@@ -68,7 +68,7 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
 
         if (!envelopeIds.isEmpty()) {
             envelopeMap = new Map<Id, ClicksignEnvelope__c>([
-                SELECT Id, ClicksignStatus__c, ClicksignDisponivelDownload__c, ClicksignVisualizado__c, ClicksignIntegrar__c
+                SELECT Id, ClicksignStatus__c, ClicksignDisponivelDownload__c, ClicksignVisualizado__c, ClicksignIntegrar__c, ClicksignDocumentKey__c
                 FROM ClicksignEnvelope__c
                 WHERE Id IN :envelopeIds
             ]);
@@ -160,6 +160,7 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
                     if (env != null) {
                         env.ClicksignStatus__c = 'closed';
                         env.ClicksignDisponivelDownload__c = true;
+                        env.ClicksignDocumentKey__c = event.ClicksignDocumentKey__c;
                         env.ClicksignIntegrar__c = false;
                         envsToUpdate.add(env);
                     }

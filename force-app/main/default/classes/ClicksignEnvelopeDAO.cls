@@ -21,8 +21,8 @@ public with sharing class ClicksignEnvelopeDAO {
                     ClicksignRubric_enabled__c,
                     ClicksignStatus__c,
                     ClicksignVisualizado__c,
-                    ClicksignContentDocumentId__c,
-                    ClicksignClicksignIntegrar__c
+                    ClicksignDocumentKey__c,
+                    ClicksignIntegrar__c
                FROM ClicksignEnvelope__c
                WHERE Id = :ClicksignEnvelopeId
         ];
@@ -45,8 +45,8 @@ public with sharing class ClicksignEnvelopeDAO {
                     ClicksignRubric_enabled__c,
                     ClicksignStatus__c,
                     ClicksignVisualizado__c,
-                    ClicksignContentDocumentId__c,
-                    ClicksignClicksignIntegrar__c
+                    ClicksignDocumentKey__c,
+                    ClicksignIntegrar__c
                FROM ClicksignEnvelope__c
                WHERE Id IN :ClicksignEnvelopeIds
         ];

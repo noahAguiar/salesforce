@@ -11,17 +11,14 @@ public with sharing class ClicksignLoteService {
             envelopes.add(new ClicksignEnvelope__c(
                 Name = 'Envelope Teste ' + Datetime.now().getTime() + '_' + i,
                 ClicksignIntegrar__c = true,
-                Status__c = 'draft',
-                ContentDocumentId__c = '069bm00000KLOLaAAP',
-                Block_after_refusal__c = true,
-                Auto_close__c = true,
-                Fase__c = 'Rascunho',
-                Locale__c = 'pt-BR',
-                Remind_interval__c = '3',
-                Rubric_enabled__c = false,
-                Default_message__c = 'Prezado(a), você foi atribuído como signatário do documento.',
-                Default_subject__c = 'Você possui um novo documento pendente!',
-                AtivarEnvelope__c = false
+                ClicksignStatus__c = 'draft',
+                ClicksignBlock_after_refusal__c = true,
+                ClicksignAuto_close__c = true,
+                ClicksignLocale__c = 'pt-BR',
+                ClicksignRemind_interval__c = '3',
+                ClicksignRubric_enabled__c = false,
+                ClicksignDefault_message__c = 'Prezado(a), você foi atribuído como signatário do documento.',
+                ClicksignDefault_subject__c = 'Você possui um novo documento pendente!'
             ));
         }
 
@@ -52,9 +49,9 @@ public with sharing class ClicksignLoteService {
             docs.add(new ClicksignDocumento__c(
                 Name = 'Documento ' + i + '.pdf',
                 ClicksignIntegrar__c = true,
-                Status__c = 'draft',
-                Envelope__c = env.Id, 
-                ContentDocumentId__c = '069bm00000KLOLaAAP'
+                ClicksignStatus__c = 'draft',
+                ClicksignEnvelope__c = env.Id, 
+                ClicksignContent_base64__c = '069bm00000KLOLaAAP'
             ));
 
             i++;
@@ -87,17 +84,15 @@ public with sharing class ClicksignLoteService {
             signers.add(new ClicksignSignatario__c(
                 Name = 'Signatário Teste',
                 ClicksignIntegrar__c = true,
-                Envelope__c = env.Id,
-                Role__c = 'sign',
-                Auth__c = 'handwritten',
-                Email__c = 'email' + i + '@teste.com',
-                Group__c = 1,
-                Has_documentation__c = true,
-                Location_required_enabled__c = true,
-                Phone_number__c = '16996420887',
-                Refusable__c = false,
-                Signature_reminder__c = 'email',
-                Signature_request__c = 'email'
+                ClicksignEnvelope__c = env.Id,
+                ClicksignEmail__c = 'email.eng.software.mba' + i + '@teste.gov.br',
+                ClicksignGroup__c = 1,
+                ClicksignHas_documentation__c = true,
+                ClicksignLocation_required_enabled__c = true,
+                ClicksignPhone_number__c = '16996420887',
+                ClicksignRefusable__c = false,
+                ClicksignSignature_reminder__c = 'email',
+                ClicksignSignature_request__c = 'email'
             ));
 
             i++;
@@ -108,22 +103,41 @@ public with sharing class ClicksignLoteService {
         System.debug('Signatários criados: ' + signers.size());
     }
 
+    // =========================================
+    // 4.1 CRIAR QUALIFICACAO (BUSCA ENVELOPE, SIGNATARIO E DOCUMENTO)
+    // =========================================
+
+
+
 
     // =========================================
-    // 4. ATIVAR ENVELOPES
+    // 4.2 CRIAR AUTENTICACAO (BUSCA ENVELOPE, SIGNATARIO E DOCUMENTO)
+    // =========================================
+
+
+
+    // =========================================
+    // 4.3 CRIAR RUBRICA (BUSCA ENVELOPE, SIGNATARIO E DOCUMENTO)
+    // =========================================
+
+    
+
+
+    // =========================================
+    // 6. ATIVAR ENVELOPES
     // =========================================
     public static void ativarEnvelopes(Integer quantidade) {
 
         List<ClicksignEnvelope__c> envelopes = [
-            SELECT Id, AtivarEnvelope__c
+            SELECT Id
             FROM ClicksignEnvelope__c
-            WHERE AtivarEnvelope__c = false
+            WHERE ClicksignStatus__c = 'draft'
             ORDER BY CreatedDate DESC
             LIMIT :quantidade
         ];
 
         for (ClicksignEnvelope__c env : envelopes) {
-            env.AtivarEnvelope__c = true;
+            env.ClicksignStatus__c = 'running';
         }
 
         update envelopes;

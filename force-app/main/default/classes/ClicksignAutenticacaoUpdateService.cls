@@ -75,6 +75,12 @@ public with sharing class ClicksignAutenticacaoUpdateService {
                     .add();
             }
         }
+
+        if (!updates.isEmpty()){
+            update updates;
+        }
+
+        logger.doInsert();
     }
 
 
@@ -124,5 +130,7 @@ public with sharing class ClicksignAutenticacaoUpdateService {
                     .add();
             }
         }
+        
+        logger.doInsert();
     }
 }

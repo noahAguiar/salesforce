@@ -76,6 +76,12 @@ public with sharing class ClicksignRubricaUpdateService {
                     .add();
             }
         }
+
+        if (!updates.isEmpty()){
+            update updates;
+        }
+
+        logger.doInsert();
     }
 
 
@@ -125,5 +131,7 @@ public with sharing class ClicksignRubricaUpdateService {
                     .add();
             }
         }
+
+        logger.doInsert();
     }
 }
