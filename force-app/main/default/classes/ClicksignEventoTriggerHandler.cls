@@ -118,12 +118,25 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
                 /* =============================
                    IGNORADOS
                    ============================= */
-                when 'upload', 'add_image', 'close', 'auto_close',
+                when 'add_image', 'close', 'auto_close',
                      'add_signer', 'remove_signer',
                      'attempts_by_whatsapp_exceeded',
                      'attempts_by_liveness_or_facematch_exceeded' {
                     continue;
                 }
+
+                /* =============================
+                   DOCUMENTO RUNNING
+                   ============================= */
+                when 'running' {
+
+                    if (doc != null) {
+                        doc.ClicksignStatus__c = 'running';
+                        doc.ClicksignIntegrar__c = false;
+                        docsToUpdate.add(doc);
+                    }
+                }
+
 
                 /* =============================
                    CANCELAMENTOS
