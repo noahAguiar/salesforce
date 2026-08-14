@@ -1,0 +1,45 @@
+.button-container {
+    display: flex;
+    justify-content: flex-end; /* alinha à direita */
+    flex-wrap: wrap;
+    gap: 12px;
+
+    padding: 8px 0;
+    margin-bottom: 24px; /* espaço para o próximo componente */
+}
+
+.btn {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s ease-in-out;
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.btn-success {
+    background: #2e844a;
+}
+
+.btn-warning {
+    background: #dd7a01;
+}
+
+.btn-primary {
+    background: #0176d3;
+}
+
+.btn-danger {
+    background: #ba0517;
+}
+
+.btn-info {
+    background: #0b5cab;
+}
