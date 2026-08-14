@@ -1,0 +1,14 @@
+<template>
+    <div class="button-container">
+        <template for:each={actions} for:item="action">
+            <button
+                key={action.value}
+                class={action.cssClass}
+                onclick={handleClick}
+                data-value={action.value}
+            >
+                {action.label}
+            </button>
+        </template>
+    </div>
+</template>

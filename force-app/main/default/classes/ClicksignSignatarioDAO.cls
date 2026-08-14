@@ -18,7 +18,8 @@ public with sharing class ClicksignSignatarioDAO {
                     ClicksignHas_documentation__c,
                     ClicksignLocation_required_enabled__c,
                     ClicksignRefusable__c,
-                    ClicksignGroup__c
+                    ClicksignGroup__c,
+                    ClicksignInsercaoLote__c
                FROM ClicksignSignatario__c
                WHERE Id = :ClicksignSignatarioId
         ];
@@ -37,7 +38,8 @@ public with sharing class ClicksignSignatarioDAO {
                     ClicksignHas_documentation__c,
                     ClicksignLocation_required_enabled__c,
                     ClicksignRefusable__c,
-                    ClicksignGroup__c
+                    ClicksignGroup__c,
+                    ClicksignInsercaoLote__c
                FROM ClicksignSignatario__c
                WHERE Id IN :ClicksignSignatarioIds
         ];
