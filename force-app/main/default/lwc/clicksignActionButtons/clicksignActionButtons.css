@@ -43,3 +43,26 @@
 .btn-info {
     background: #0b5cab;
 }
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: white;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-secondary {
+    background: #54698d;
+}
