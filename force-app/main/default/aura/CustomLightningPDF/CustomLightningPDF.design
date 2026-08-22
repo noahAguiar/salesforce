@@ -1,0 +1,21 @@
+<design:component>
+
+    <design:attribute
+        name="pageName"
+        label="Nome da Página Visualforce"
+        description="Nome da página Visualforce que será carregada."
+    />
+
+    <design:attribute
+        name="recordId"
+        label="Record Id"
+        description="Id do registro que será enviado como parâmetro id para a página Visualforce."
+    />
+
+    <design:attribute
+        name="customUrl"
+        label="URL Completa"
+        description="URL completa da Visualforce. Se informada, será utilizada no lugar de pageName e recordId."
+    />
+
+</design:component>
