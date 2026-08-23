@@ -10,7 +10,7 @@ public with sharing class D4signRequest {
     
     // metodo privado que vai retornar o metadata do D4sign para ser usado nos outros metodos
     private static AssinaturaDigital__mdt getD4signSettings() {
-        AssinaturaDigital__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c, webhook__c FROM AssinaturaDigital__mdt WHERE DeveloperName = 'D4sign' LIMIT 1];
+        AssinaturaDigital__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, token__c, secret__c FROM AssinaturaDigital__mdt WHERE DeveloperName = 'D4sign' LIMIT 1];
         return d4signSettings;
     }
     
@@ -21,7 +21,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
        
-        String url = d4signSettings.host__c + 'safes?tokenAPI=' + d4signSettings.tokenAPI__c + '&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'safes?tokenAPI=' + d4signSettings.token__c + '&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -36,7 +36,7 @@ public with sharing class D4signRequest {
     public static CalloutDTO getAllDocumentsFromSafe(){
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // GET /documents/{UUID-SAFE}/safe
-        String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '/safe?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '/safe?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -51,7 +51,7 @@ public with sharing class D4signRequest {
     public static CalloutDTO getAllFoldersFromSafe(){
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // GET /folders/{UUID-SAFE}/find
-        String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/find?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/find?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -66,7 +66,7 @@ public with sharing class D4signRequest {
     public static CalloutDTO postFolderToSafe(String folderName,  String folderRootId){
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // POST /folders/{UUID-SAFE}/create
-        String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/create?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/create?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '';
 
         // Corpo da requisição
@@ -103,7 +103,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/rename?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'folders/' + d4signSettings.uuid_safe__c + '/rename?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"folder_name": "' + newFolderName + '", "uuid_folder": "' + folderId + '"}';
         
         HttpRequest req = new HttpRequest();
@@ -134,7 +134,7 @@ public with sharing class D4signRequest {
             // }'
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         // POST /batches/
-        String url = d4signSettings.host__c + 'batches?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'batches?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"keys": [';
         for (Integer i = 0; i < documentIds.size(); i++) {
             body += '"' + documentIds[i] + '"';
@@ -162,7 +162,7 @@ public with sharing class D4signRequest {
         // --url 'https://sandbox.d4sign.com.br/api/v1/account/balance?tokenAPI=tokenAPI&cryptKey=cryptKey' \
         // --header 'accept: application/json'
         
-        String url = d4signSettings.host__c + 'account/balance?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'account/balance?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -196,7 +196,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '/uploadbinary?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '/uploadbinary?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '", "uuid_folder": "' + folderId + '"}';
 
         HttpRequest req = new HttpRequest();
@@ -227,7 +227,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/uploadslavebinary?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/uploadslavebinary?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '"}';
 
         HttpRequest req = new HttpRequest();
@@ -252,7 +252,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'documents?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -275,7 +275,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'documents/' + documentId + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -298,7 +298,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'documents/' + id_fase + '/status?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + id_fase + '/status?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -327,7 +327,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/generate-document-view?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/generate-document-view?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"with_attachments": true}';
 
         HttpRequest req = new HttpRequest();
@@ -359,7 +359,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/sendtosigner?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/sendtosigner?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"skip_email":' + skip_email + ', "workflow": ' + workflow + ', "message": "' + message + '", "sign_limit_date": "' + sign_limit_date + '"}';
 
         
@@ -390,7 +390,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/cancel?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/cancel?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"comment": "' + motivoCancelamento + '"}';
 
         HttpRequest req = new HttpRequest();
@@ -422,7 +422,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/resend?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/resend?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email": "' + email_whatsapp + '", "key_signer": "' + signerId + '"}';
         
         HttpRequest req = new HttpRequest();
@@ -448,7 +448,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/list?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/list?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -468,7 +468,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'groups/' + d4signSettings.uuid_safe__c + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'groups/' + d4signSettings.uuid_safe__c + '?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -488,7 +488,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'groups/' + d4signSettings.uuid_safe__c + '/groupdetails/' + groupId + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'groups/' + d4signSettings.uuid_safe__c + '/groupdetails/' + groupId + '?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -506,7 +506,7 @@ public with sharing class D4signRequest {
 
         String url = d4signSettings.host__c
             + 'documents/' + documentId
-            + '/createlist?tokenAPI=' + d4signSettings.tokenAPI__c
+            + '/createlist?tokenAPI=' + d4signSettings.token__c
             + '&cryptKey=' + d4signSettings.cryptKey__c;
         // Lista final de signers no formato da API
         List<Map<String, Object>> signersBody = new List<Map<String, Object>>();
@@ -568,7 +568,7 @@ public with sharing class D4signRequest {
 
         String url = d4signSettings.host__c
             + 'documents/' + documentId
-            + '/createlist?tokenAPI=' + d4signSettings.tokenAPI__c
+            + '/createlist?tokenAPI=' + d4signSettings.token__c
             + '&cryptKey=' + d4signSettings.cryptKey__c;
 
         Map<String, Object> signerJson = new Map<String, Object>();
@@ -616,7 +616,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/changeemail?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/changeemail?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email-before": "' + emailBefore + '", "email-after": "' + emailAfter + '", "key-signer": "' + signerId + '"}';
         
         HttpRequest req = new HttpRequest();
@@ -646,7 +646,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/changesmsnumber?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/changesmsnumber?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email": "' + email + '", "sms-number": "' + sms_number + '", "key-signer": "' + signerId + '"}'; // sms number sem caracteres especiais e sem DDI
         
         HttpRequest req = new HttpRequest();
@@ -676,7 +676,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/changepasswordcode?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/changepasswordcode?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email": "' + email + '", "password-code": "' + password + '", "key-signer": "' + signerId + '"}'; //password deve ser apenas numerica
         
         HttpRequest req = new HttpRequest();
@@ -705,7 +705,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/removeemaillist?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/removeemaillist?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"email-signer": "' + email + '", "key-signer": "' + signerId + '"}';
 
         HttpRequest req = new HttpRequest();
@@ -737,7 +737,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/addinfo?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/addinfo?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         String body = '{"key_signer": "' + signerId + '", "email": "' + email + '", "display_name": "' + name + '", "documentation": "' + documentation + '", "birthday": "' + birthday + '"}';
 
         HttpRequest req = new HttpRequest();
@@ -759,7 +759,7 @@ public with sharing class D4signRequest {
         
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/signaturelink/' + id_linkAssinatura + '?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/signaturelink/' + id_linkAssinatura + '?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -782,7 +782,7 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
         
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
         
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -804,8 +804,8 @@ public with sharing class D4signRequest {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.tokenAPI__c +'&cryptKey=' + d4signSettings.cryptKey__c;
-        String body = '{"url": "' + d4signSettings.webhook__c + '"}';
+        String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
+        String body = '{"url": "' + d4signSettings.secret__c + '"}';
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);

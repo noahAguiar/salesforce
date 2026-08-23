@@ -1,4 +1,4 @@
-public without sharing class D4signBinaryFileTriggerHandler extends TriggerHandler {
+public without sharing class D4SignDocumentoFileTriggerHandler extends TriggerHandler {
 
     public override void afterInsert() {
         System.debug('### ENTROU NO AFTER INSERT');
@@ -13,11 +13,11 @@ public without sharing class D4signBinaryFileTriggerHandler extends TriggerHandl
     /* ======================================
        ENVIA IDS PARA O QUEUEABLE
        ====================================== */
-    private static void enqueueIntegration(List<D4signBinaryFile__c> binaryFiles) {
+    private static void enqueueIntegration(List<D4SignDocumentoFile__c> binaryFiles) {
 
         Set<Id> binaryFileIds = new Set<Id>();
 
-        for (D4signBinaryFile__c binaryFile : binaryFiles) {
+        for (D4SignDocumentoFile__c binaryFile : binaryFiles) {
             if (binaryFile.Id != null) {
                 binaryFileIds.add(binaryFile.Id);
             }
@@ -25,28 +25,28 @@ public without sharing class D4signBinaryFileTriggerHandler extends TriggerHandl
 
         if (!binaryFileIds.isEmpty()) {
             System.enqueueJob(
-                new D4signBinaryFileQueueableIntegration(
+                new D4SignDocumentoFileQueueableIntegration(
                     new List<Id>(binaryFileIds)
                 )
             );
         }
     }
 }
-// public without sharing class D4signBinaryFileTriggerHandler extends TriggerHandler {
+// public without sharing class D4SignDocumentoFileTriggerHandler extends TriggerHandler {
 
 //     public override void afterInsert() {
-//         publishD4signBinaryFileIntegrate();
+//         publishD4SignDocumentoFileIntegrate();
 //     }
 
 //     public override void afterUpdate() {
-//         publishD4signBinaryFileIntegrate();
+//         publishD4SignDocumentoFileIntegrate();
 //     }
 
-//     public static void publishD4signBinaryFileIntegrate() {
+//     public static void publishD4SignDocumentoFileIntegrate() {
 //         List<D4signIntegration__e> events = new List<D4signIntegration__e>();
-//         for (D4signBinaryFile__c D4signBinaryFile : (List<D4signBinaryFile__c>) Trigger.new) {
+//         for (D4SignDocumentoFile__c D4SignDocumentoFile : (List<D4SignDocumentoFile__c>) Trigger.new) {
 //             D4signIntegration__e event = new D4signIntegration__e(
-//                 D4signBinaryFile__c = D4signBinaryFile.Id
+//                 D4SignDocumentoFile__c = D4SignDocumentoFile.Id
 //             );
 //             events.add(event);
 //         }
