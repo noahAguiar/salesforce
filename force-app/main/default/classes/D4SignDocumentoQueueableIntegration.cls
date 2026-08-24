@@ -10,8 +10,8 @@ public with sharing class D4SignDocumentoQueueableIntegration
     public void execute(QueueableContext context) {
 
         List<D4signDocumento__c> bins =
-            D4signDocumentoDAO.getInstance().getByIds(new Set<Id>(binIds));
+            D4SignDocumentoDAO.getInstance().getByIds(new Set<Id>(binIds));
 
-        D4signDocumentoUpdateService.integrateD4signDocumentos(bins);
+        D4SignDocumentoUpdateService.integrateD4SignDocumentos(bins);
     }
 }

@@ -1,4 +1,4 @@
-public with sharing class D4signDocumentoController {
+public with sharing class D4SignDocumentoController {
 
     public String signedUrl { get; private set; }
     public String errorMessage { get; private set; }
@@ -19,29 +19,29 @@ public with sharing class D4signDocumentoController {
                 return;
             }
 
-            D4signDocument__c doc = [
-                SELECT Id, D4sign_BinaryFile__r.documentId__c
-                FROM D4signDocument__c
+            D4SignEnvelope__c env = [
+                SELECT Id, D4SignDocumento__r.D4SignUuid_document__c
+                FROM D4SignEnvelope__c
                 WHERE Id = :docId
                 LIMIT 1
             ];
 
-            if (doc.D4sign_BinaryFile__r == null || 
-                String.isBlank(doc.D4sign_BinaryFile__r.documentId__c)) {
+            if (env.D4SignDocumento__r == null || 
+                String.isBlank(env.D4SignDocumento__r.D4SignUuid_document__c)) {
                 
                 errorMessage = 'Documento não possui documentId na D4Sign.';
                 return;
             }
 
-            AssinaturaDigital__mdt settings = getD4signSettings();
+            AssinaturaDigital__mdt settings = getD4SignSettings();
 
             HttpRequest req = new HttpRequest();
             req.setEndpoint(
                 settings.host__c +
                 'documents/' +
-                doc.D4sign_BinaryFile__r.documentId__c +
+                env.D4SignDocumento__r.D4SignUuid_document__c +
                 '/download' +
-                '?tokenAPI=' + settings.tokenAPI__c +
+                '?tokenAPI=' + settings.token__c +
                 '&cryptKey=' + settings.cryptKey__c
             );
 
@@ -87,11 +87,11 @@ public with sharing class D4signDocumentoController {
     // ================================
     // METADATA
     // ================================
-    private static AssinaturaDigital__mdt getD4signSettings() {
+    private static AssinaturaDigital__mdt getD4SignSettings() {
         return [
-            SELECT cryptKey__c, host__c, uuid_safe__c, tokenAPI__c, webhook__c
-            FROM AssinaturaDigital__mdt
-            WHERE DeveloperName = 'D4sign'
+            SELECT cryptKey__c, host__c, uuid_safe__c, token__c, secret__c 
+            FROM AssinaturaDigital__mdt 
+            WHERE DeveloperName = 'D4Sign' 
             LIMIT 1
         ];
     }

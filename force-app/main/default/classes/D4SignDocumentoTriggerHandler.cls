@@ -1,4 +1,4 @@
-public without sharing class D4SignDocumentoFileTriggerHandler extends TriggerHandler {
+public without sharing class D4SignDocumentoTriggerHandler extends TriggerHandler {
 
     public override void afterInsert() {
         System.debug('### ENTROU NO AFTER INSERT');
@@ -13,20 +13,20 @@ public without sharing class D4SignDocumentoFileTriggerHandler extends TriggerHa
     /* ======================================
        ENVIA IDS PARA O QUEUEABLE
        ====================================== */
-    private static void enqueueIntegration(List<D4SignDocumentoFile__c> binaryFiles) {
+    private static void enqueueIntegration(List<D4SignDocumento__c> documentos) {
 
-        Set<Id> binaryFileIds = new Set<Id>();
+        Set<Id> documentoIds = new Set<Id>();
 
-        for (D4SignDocumentoFile__c binaryFile : binaryFiles) {
-            if (binaryFile.Id != null) {
-                binaryFileIds.add(binaryFile.Id);
+        for (D4SignDocumento__c documento : documentos) {
+            if (documento.Id != null) {
+                documentoIds.add(documento.Id);
             }
         }
 
-        if (!binaryFileIds.isEmpty()) {
+        if (!documentoIds.isEmpty()) {
             System.enqueueJob(
-                new D4SignDocumentoFileQueueableIntegration(
-                    new List<Id>(binaryFileIds)
+                new D4SignDocumentoQueueableIntegration(
+                    new List<Id>(documentoIds)
                 )
             );
         }

@@ -1,12 +1,20 @@
-public class D4signBinaryFileUpdateService {
+public class D4SignDocumentoUpdateService {
 
-    public static void integrateD4signBinaryFiles(List<D4signBinaryFile__c> binaryFiles) {
+    private static AssinaturaDigital__mdt getD4SignSettings(){
+        AssinaturaDigital__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, token__c, secret__c FROM AssinaturaDigital__mdt WHERE DeveloperName = 'D4Sign' LIMIT 1];
+        return d4signSettings;
+    }
+
+    public static void integrateD4SignDocumentos(List<D4signDocumento__c> documentos) {
+
+        AssinaturaDigital__mdt d4signSettings = getD4SignSettings();
+        String uuidFolder = d4signSettings.host__c;
 
         Logger logger = new Logger();
 
-        List<D4signBinaryFile__c> updates = new List<D4signBinaryFile__c>();
+        List<D4signDocumento__c> updates = new List<D4signDocumento__c>();
 
-        for (D4signBinaryFile__c binaryFile : binaryFiles) {
+        for (D4signDocumento__c documento : documentos) {
 
             try {
 
@@ -15,23 +23,23 @@ public class D4signBinaryFileUpdateService {
                 // ======================================
                 // 1 - ANEXAR DOCUMENTO PRINCIPAL
                 // ======================================
-                if (binaryFile.AdicionarAnexo__c && binaryFile.ContentDocumentId__c != null) {
+                if (documento.D4SignTipoAnexo__c == 'Anexo principal' && documento.D4SignBase64_binary_file__c != null) {
 
-                    String base64 = getBase64FromDocument(binaryFile.ContentDocumentId__c);
+                    String base64 = getBase64FromDocument(Documento.D4SignBase64_binary_file__c);
 
                     result = D4signRequest.postDocument(
                         base64,
-                        binaryFile.mimeType__c,
-                        binaryFile.Name,
-                        binaryFile.D4sign_Uuid_folder__c
+                        documento.D4SignMime_type__c,
+                        documento.Name,
+                        uuidFolder
                     );
 
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Upload documento principal')
-                        .setApexClass('D4signBinaryFileUpdateService')
-                        .setApexMethod('integrateD4signBinaryFiles')
-                        .setD4signBinaryFile(binaryFile.Id)
+                        .setApexClass('D4signDocumentoUpdateService')
+                        .setApexMethod('integrateD4signDocumentos')
+                        .setD4SignDocumento(documento.Id)
                         .setEndpoint(result.endpoint)
                         .setMethod(result.method)
                         .setRequestBody(result.request != null ? result.request.getBody() : null)
@@ -52,37 +60,37 @@ public class D4signBinaryFileUpdateService {
                         throw new CalloutException('UUID não retornado');
                     }
 
-                    updates.add(new D4signBinaryFile__c(
-                        Id = binaryFile.Id,
-                        AdicionarAnexo__c = false,
-                        documentId__c = response.uuid
+                    updates.add(new D4signDocumento__c(
+                        Id = documento.Id,
+                        D4SignTipoAnexo__c = '',
+                        D4SignUuid_document__c = response.uuid
                     ));
                 }
 
                 // ======================================
                 // 2 - ANEXAR DOCUMENTO FILHO
                 // ======================================
-                else if (binaryFile.AdicionarAnexoFilho__c && binaryFile.ContentDocumentId__c != null) {
+                else if (documento.D4SignTipoAnexo__c == 'Anexo filho' && documento.D4SignBase64_binary_file__c != null) {
 
-                    if (String.isBlank(binaryFile.documentId__c)) {
+                    if (String.isBlank(documento.D4SignUuid_document__c)) {
                         throw new CalloutException('Documento pai sem ID');
                     }
 
-                    String base64 = getBase64FromDocument(binaryFile.ContentDocumentId__c);
+                    String base64 = getBase64FromDocument(documento.D4SignBase64_binary_file__c);
 
                     result = D4signRequest.postChildDocument(
-                        binaryFile.documentId__c,
+                        documento.D4SignUuid_document__c,
                         base64,
-                        binaryFile.mimeType__c,
-                        binaryFile.Name
+                        documento.D4SignMime_type__c,
+                        documento.Name
                     );
 
                     logger
                         .setIntegrationName('D4sign')
                         .setOperation('Upload documento filho')
-                        .setApexClass('D4signBinaryFileUpdateService')
-                        .setApexMethod('integrateD4signBinaryFiles')
-                        .setD4signBinaryFile(binaryFile.Id)
+                        .setApexClass('D4signDocumentoUpdateService')
+                        .setApexMethod('integrateD4signDocumentos')
+                        .setD4SignDocumento(documento.Id)
                         .setEndpoint(result.endpoint)
                         .setMethod(result.method)
                         .setRequestBody(result.request != null ? result.request.getBody() : null)
@@ -95,9 +103,9 @@ public class D4signBinaryFileUpdateService {
 
                     if (!result.success) continue;
 
-                    updates.add(new D4signBinaryFile__c(
-                        Id = binaryFile.Id,
-                        AdicionarAnexoFilho__c = false
+                    updates.add(new D4signDocumento__c(
+                        Id = documento.Id,
+                        D4SignTipoAnexo__c = ''
                     ));
                 }
 
@@ -106,9 +114,9 @@ public class D4signBinaryFileUpdateService {
                 logger
                     .setIntegrationName('D4sign')
                     .setOperation('Erro binary file')
-                    .setApexClass('D4signBinaryFileUpdateService')
-                    .setApexMethod('integrateD4signBinaryFiles')
-                    .setD4signBinaryFile(binaryFile.Id)
+                    .setApexClass('D4signDocumentoUpdateService')
+                    .setApexMethod('integrateD4signDocumentos')
+                    .setD4SignDocumento(documento.Id)
                     .setSuccess(false)
                     .setErrorMessage(e.getMessage())
                     .setexceptionStackTrace(e.getStackTraceString())
@@ -120,9 +128,9 @@ public class D4signBinaryFileUpdateService {
         // DML ÚNICO
         // ======================================
         if (!updates.isEmpty()) {
-            TriggerHandler.bypass('D4signBinaryFileTriggerHandler');
+            TriggerHandler.bypass('D4signDocumentoTriggerHandler');
             update updates;
-            TriggerHandler.clearBypass('D4signBinaryFileTriggerHandler');
+            TriggerHandler.clearBypass('D4signDocumentoTriggerHandler');
         }
 
         // ======================================
