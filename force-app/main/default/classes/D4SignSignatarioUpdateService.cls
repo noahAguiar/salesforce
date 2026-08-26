@@ -54,10 +54,10 @@ public class D4SignSignatarioUpdateService {
                     Map<String, Object> data =
                         (Map<String, Object>) messageList[0];
 
-                    String signatarioKey = (String) data.get('key_signatario');
+                    String signatarioKey = (String) data.get('key_signer');
 
                     if (String.isBlank(signatarioKey)) {
-                        throw new CalloutException('key_signatario não retornado');
+                        throw new CalloutException('key_signer não retornado');
                     }
 
                     updates.add(new D4SignSignatario__c(

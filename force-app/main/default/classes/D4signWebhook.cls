@@ -53,7 +53,7 @@ global class D4SignWebhook {
                 insert new D4SignEvento__c(
                     D4SignRequestBody__c = 'STATUS: ASSINATURA INVALIDA',
                     D4SignValido__c = false,
-                    D4SignHash__c = receivedSignature
+                    D4SignHash__c = req.headers.get('content-hmac')
                 );
 
                 resp.statusCode = 403;
