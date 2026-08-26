@@ -1,4 +1,4 @@
-public with sharing class D4signRequest {
+public with sharing class D4SignRequest {
 
     // PASSO A PASSO:
         // Realizar o upload do documento

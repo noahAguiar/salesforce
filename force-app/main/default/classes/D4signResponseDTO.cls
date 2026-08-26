@@ -1,4 +1,4 @@
-public with sharing class D4signResponseDTO {
+public with sharing class D4SignResponseDTO {
     
     // ACCOUNT BALANCE
     //======================================================

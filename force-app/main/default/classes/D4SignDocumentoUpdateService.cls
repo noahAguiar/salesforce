@@ -63,7 +63,8 @@ public class D4SignDocumentoUpdateService {
                     updates.add(new D4signDocumento__c(
                         Id = documento.Id,
                         D4SignTipoAnexo__c = '',
-                        D4SignUuid_document__c = response.uuid
+                        D4SignUuid_document__c = response.uuid,
+                        D4SignIntegrar__c = false
                     ));
                 }
 
@@ -105,7 +106,8 @@ public class D4SignDocumentoUpdateService {
 
                     updates.add(new D4signDocumento__c(
                         Id = documento.Id,
-                        D4SignTipoAnexo__c = ''
+                        D4SignTipoAnexo__c = '',
+                        D4SignIntegrar__c = false
                     ));
                 }
 
