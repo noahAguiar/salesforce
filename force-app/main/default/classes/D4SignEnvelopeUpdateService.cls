@@ -72,7 +72,8 @@ public class D4SignEnvelopeUpdateService {
                     updates.add(new D4SignEnvelope__c(
                         Id = env.Id,
                         D4SignComandos__c = '',
-                        D4SignStatus__c = 'running'
+                        D4SignStatus__c = 'running',
+                        D4SignIntegrar__c = false
                     ));
                 }
 
@@ -112,7 +113,8 @@ public class D4SignEnvelopeUpdateService {
 
                     updates.add(new D4SignEnvelope__c(
                         Id = env.Id,
-                        D4SignComandos__c = ''
+                        D4SignComandos__c = '',
+                        D4SignIntegrar__c = false
                     ));
                 }
 

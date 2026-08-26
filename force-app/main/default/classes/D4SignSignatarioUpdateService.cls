@@ -54,16 +54,17 @@ public class D4SignSignatarioUpdateService {
                     Map<String, Object> data =
                         (Map<String, Object>) messageList[0];
 
-                    String signatarioKey = (String) data.get('key_signatario');
+                    String signatarioKey = (String) data.get('key_signer');
 
                     if (String.isBlank(signatarioKey)) {
-                        throw new CalloutException('key_signatario não retornado');
+                        throw new CalloutException('key_signer não retornado');
                     }
 
                     updates.add(new D4SignSignatario__c(
                         Id = signatario.Id,
                         D4SignKey_signer__c = signatarioKey,
-                        D4SignEmailBefore__c = signatario.D4SignEmail__c
+                        D4SignEmailBefore__c = signatario.D4SignEmail__c,
+                        D4SignIntegrar__c = false
                     ));
                 }
 
@@ -100,7 +101,8 @@ public class D4SignSignatarioUpdateService {
 
                     updates.add(new D4SignSignatario__c(
                         Id = signatario.Id,
-                        D4SignEmailBefore__c = signatario.D4SignEmail__c
+                        D4SignEmailBefore__c = signatario.D4SignEmail__c,
+                        D4SignIntegrar__c = false
                     ));
                 }
 
@@ -125,9 +127,9 @@ public class D4SignSignatarioUpdateService {
         // DML ÚNICO
         // ======================================
         if (!updates.isEmpty()) {
-            TriggerHandler.bypass('D4SignSignerTriggerHandler');
+            TriggerHandler.bypass('D4SignSignatarioTriggerHandler');
             update updates;
-            TriggerHandler.clearBypass('D4SignSignerTriggerHandler');
+            TriggerHandler.clearBypass('D4SignSignatarioTriggerHandler');
         }
 
         // ======================================
@@ -208,8 +210,9 @@ public class D4SignSignatarioUpdateService {
             'foreign' => String.valueOf(signatario.D4SignForeign__c),
             'certificadoicpbr' => String.valueOf(signatario.D4SignCertificadoicpbr__c),
             'assinatura_presencial' => String.valueOf(signatario.D4signAssinatura_presencial__c),
-            'embed_smsnumber' => signatario.D4SignSms_number__c,
-            'whatsapp_number' => signatario.D4SignSms_number__c
+            'embed_smsnumber' => signatario.D4SignSms_number__c
+            // ,
+            // 'whatsapp_number' => signatario.D4SignSms_number__c // WHATSAPP NÃO ATIVADO PARA CONTA FREE DO D4SIGN
         };
     }
 }

@@ -1,5 +1,5 @@
 @RestResource(urlMapping='/api/d4sign/*')
-global class D4signWebhook {
+global class D4SignWebhook {
 
     @HttpPost
     global static void handlePost() {
@@ -7,7 +7,7 @@ global class D4signWebhook {
         RestResponse resp = RestContext.response;
 
         try {
-            String secret = AssinaturaDigital__mdt.getInstance('D4sign').Secret__c;
+            String secret = AssinaturaDigital__mdt.getInstance('D4Sign').Secret__c;
 
             // HEADER da D4Sign
             String receivedSignature = req.headers.get('Content-Hmac');
@@ -39,10 +39,10 @@ global class D4signWebhook {
 
             if (cleanSignature != null && cleanSignature == calculatedSignature) {
 
-                insert new D4signHook__c(
-                    Request_Body__c = requestBodyString,
-                    Valido__c = true,
-                    Hash__c = receivedSignature
+                insert new D4SignEvento__c(
+                    D4SignRequestBody__c = requestBodyString,
+                    D4SignValido__c = true,
+                    D4SignHash__c = receivedSignature
                 );
 
                 resp.statusCode = 200;
@@ -50,10 +50,10 @@ global class D4signWebhook {
 
             } else {
 
-                insert new D4signHook__c(
-                    Request_Body__c = 'STATUS: ASSINATURA INVALIDA',
-                    Valido__c = false,
-                    Hash__c = receivedSignature
+                insert new D4SignEvento__c(
+                    D4SignRequestBody__c = 'STATUS: ASSINATURA INVALIDA',
+                    D4SignValido__c = false,
+                    D4SignHash__c = req.headers.get('content-hmac')
                 );
 
                 resp.statusCode = 403;
@@ -62,8 +62,8 @@ global class D4signWebhook {
 
         } catch (Exception e) {
 
-            insert new D4signHook__c(
-                Request_Body__c = 'ERRO: ' + e.getMessage()
+            insert new D4SignEvento__c(
+                D4SignRequestBody__c = 'ERRO: ' + e.getMessage()
             );
 
             RestContext.response.statusCode = 500;

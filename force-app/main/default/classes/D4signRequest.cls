@@ -1,4 +1,4 @@
-public with sharing class D4signRequest {
+public with sharing class D4SignRequest {
 
     // PASSO A PASSO:
         // Realizar o upload do documento
@@ -10,7 +10,7 @@ public with sharing class D4signRequest {
     
     // metodo privado que vai retornar o metadata do D4sign para ser usado nos outros metodos
     private static AssinaturaDigital__mdt getD4signSettings() {
-        AssinaturaDigital__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, token__c, secret__c FROM AssinaturaDigital__mdt WHERE DeveloperName = 'D4sign' LIMIT 1];
+        AssinaturaDigital__mdt d4signSettings = [SELECT cryptKey__c, host__c, uuid_safe__c, token__c, secret__c, webhook__c FROM AssinaturaDigital__mdt WHERE DeveloperName = 'D4sign' LIMIT 1];
         return d4signSettings;
     }
     
@@ -197,7 +197,7 @@ public with sharing class D4signRequest {
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + d4signSettings.uuid_safe__c + '/uploadbinary?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
-        String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '", "uuid_folder": "' + folderId + '"}';
+        String body = '{"base64_binary_file": "' + base64 + '", "mime_type": "' + mimeType + '", "name": "' + name + '"}';
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);
@@ -800,12 +800,13 @@ public with sharing class D4signRequest {
         // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/webhooks?tokenAPI=tokenAPI&cryptKey=cryptKey' \
         // --header 'accept: application/json' \
         // --header 'content-type: application/json' \
-        // --data '{"url":"webhook"}'
+        // --data '{"type":"documento","uuid":"D4SignUuid_document__c","url":"https://orgfarm-8462e35c59-dev-ed.develop.my.salesforce-sites.com/webhook/services/apexrest/api/d4sign"}'
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
         String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
-        String body = '{"url": "' + d4signSettings.secret__c + '"}';
+        
+        String body = '{"type": "documento", "uuid":"' + documentId + '","url": "' + d4signSettings.webhook__c + '"}';
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(url);

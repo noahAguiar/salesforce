@@ -1,11 +1,11 @@
-public with sharing class D4signSignerQueueableIntegration 
+public with sharing class D4SignSignerQueueableIntegration 
     implements Queueable, Database.AllowsCallouts {
     
         private final List<Id> signatarioIds;
         private final Boolean isDelete;
         private final Map<Id, String> envelopeExternalIdBySignatarioId;
 
-    public D4signSignerQueueableIntegration(
+    public D4SignSignerQueueableIntegration(
         List<Id> signatarioIds,
         Boolean isDelete,
         Map<Id, String> envelopeExternalIdBySignatarioId
