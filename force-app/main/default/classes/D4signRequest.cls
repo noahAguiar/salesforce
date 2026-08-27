@@ -794,28 +794,33 @@ public with sharing class D4SignRequest {
         return send(req, 'Listando webhooks do documento na D4sign');
     }
 
-    public static CalloutDTO createWebhook(String documentId){
-        // EXEMPLO:
-        // curl --request POST \
-        // --url 'https://sandbox.d4sign.com.br/api/v1/documents/documentId/webhooks?tokenAPI=tokenAPI&cryptKey=cryptKey' \
-        // --header 'accept: application/json' \
-        // --header 'content-type: application/json' \
-        // --data '{"type":"documento","uuid":"D4SignUuid_document__c","url":"https://orgfarm-8462e35c59-dev-ed.develop.my.salesforce-sites.com/webhook/services/apexrest/api/d4sign"}'
+    public static CalloutDTO createWebhook(String documentId) {
 
         AssinaturaDigital__mdt d4signSettings = getD4signSettings();
 
-        String url = d4signSettings.host__c + 'documents/' + documentId + '/webhooks?tokenAPI=' + d4signSettings.token__c +'&cryptKey=' + d4signSettings.cryptKey__c;
-        
-        String body = '{"type": "documento", "uuid":"' + documentId + '","url": "' + d4signSettings.webhook__c + '"}';
+        String endpoint =
+            d4signSettings.host__c +
+            'documents/' +
+            documentId +
+            '/webhooks' +
+            '?tokenAPI=' + d4signSettings.token__c +
+            '&cryptKey=' + d4signSettings.cryptKey__c;
+
+        Map<String, String> body = new Map<String, String>{
+            'url' => d4signSettings.webhook__c
+        };
 
         HttpRequest req = new HttpRequest();
-        req.setEndpoint(url);
+
+        req.setEndpoint(endpoint);
         req.setMethod('POST');
-        req.setHeader('accept', 'application/json');
+        req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
-        req.setBody(body);
-        // EXEMPLO DE RESPONSE:
-            // {"message":"Webhook successfully registered"}
+        req.setBody(JSON.serialize(body));
+
+        System.debug('D4SIGN ENDPOINT: ' + endpoint);
+        System.debug('D4SIGN BODY: ' + req.getBody());
+
         return send(req, 'Criando webhook para o documento na D4sign');
     }
 
