@@ -8,7 +8,7 @@ public class D4SignDocumentoUpdateService {
     public static void integrateD4SignDocumentos(List<D4signDocumento__c> documentos) {
 
         AssinaturaDigital__mdt d4signSettings = getD4SignSettings();
-        String uuidFolder = d4signSettings.host__c;
+        //String uuidFolder = d4signSettings.host__c;
 
         Logger logger = new Logger();
 
@@ -23,7 +23,7 @@ public class D4SignDocumentoUpdateService {
                 // ======================================
                 // 1 - ANEXAR DOCUMENTO PRINCIPAL
                 // ======================================
-                if (documento.D4SignTipoAnexo__c == 'Anexo principal' && documento.D4SignBase64_binary_file__c != null) {
+                if (documento.D4SignTipoAnexo__c == 'Anexo principal' && documento.D4SignBase64_binary_file__c != null && documento.D4SignIntegrar__c == true) {
 
                     String base64 = getBase64FromDocument(Documento.D4SignBase64_binary_file__c);
 
@@ -31,7 +31,7 @@ public class D4SignDocumentoUpdateService {
                         base64,
                         documento.D4SignMime_type__c,
                         documento.Name,
-                        uuidFolder
+                        ''
                     );
 
                     logger
@@ -62,15 +62,15 @@ public class D4SignDocumentoUpdateService {
 
                     updates.add(new D4signDocumento__c(
                         Id = documento.Id,
-                        D4SignTipoAnexo__c = '',
-                        D4SignUuid_document__c = response.uuid
+                        D4SignUuid_document__c = response.uuid,
+                        D4SignIntegrar__c = false
                     ));
                 }
 
                 // ======================================
                 // 2 - ANEXAR DOCUMENTO FILHO
                 // ======================================
-                else if (documento.D4SignTipoAnexo__c == 'Anexo filho' && documento.D4SignBase64_binary_file__c != null) {
+                else if (documento.D4SignTipoAnexo__c == 'Anexo filho' && documento.D4SignBase64_binary_file__c != null && documento.D4SignIntegrar__c == true) {
 
                     if (String.isBlank(documento.D4SignUuid_document__c)) {
                         throw new CalloutException('Documento pai sem ID');
@@ -105,7 +105,7 @@ public class D4SignDocumentoUpdateService {
 
                     updates.add(new D4signDocumento__c(
                         Id = documento.Id,
-                        D4SignTipoAnexo__c = ''
+                        D4SignIntegrar__c = false
                     ));
                 }
 
@@ -128,9 +128,9 @@ public class D4SignDocumentoUpdateService {
         // DML ÚNICO
         // ======================================
         if (!updates.isEmpty()) {
-            TriggerHandler.bypass('D4signDocumentoTriggerHandler');
+            TriggerHandler.bypass('D4SignDocumentoTriggerHandler');
             update updates;
-            TriggerHandler.clearBypass('D4signDocumentoTriggerHandler');
+            TriggerHandler.clearBypass('D4SignDocumentoTriggerHandler');
         }
 
         // ======================================
