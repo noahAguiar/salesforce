@@ -174,9 +174,9 @@ public class D4SignEnvelopeUpdateService {
         // DML ÚNICO
         // ======================================
         if (!updates.isEmpty()) {
-            TriggerHandler.bypass('D4SignEnvelopeTrigger');
+            TriggerHandler.bypass('D4SignEnvelopeTriggerHandler');
             update updates;
-            TriggerHandler.clearBypass('D4SignEnvelopeTrigger');
+            TriggerHandler.clearBypass('D4SignEnvelopeTriggerHandler');
         }
 
         // ======================================
