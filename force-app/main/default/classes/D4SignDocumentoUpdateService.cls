@@ -128,9 +128,9 @@ public class D4SignDocumentoUpdateService {
         // DML ÚNICO
         // ======================================
         if (!updates.isEmpty()) {
-            TriggerHandler.bypass('D4SignDocumentoTriggerHandler');
+            TriggerHandler.bypass('D4SignDocumentoTrigger');
             update updates;
-            TriggerHandler.clearBypass('D4SignDocumentoTriggerHandler');
+            TriggerHandler.clearBypass('D4SignDocumentoTrigger');
         }
 
         // ======================================

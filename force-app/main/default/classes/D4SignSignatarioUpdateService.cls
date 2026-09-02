@@ -127,9 +127,9 @@ public class D4SignSignatarioUpdateService {
         // DML ÚNICO
         // ======================================
         if (!updates.isEmpty()) {
-            TriggerHandler.bypass('D4SignSignatarioTriggerHandler');
+            TriggerHandler.bypass('D4SignSignatarioTrigger');
             update updates;
-            TriggerHandler.clearBypass('D4SignSignatarioTriggerHandler');
+            TriggerHandler.clearBypass('D4SignSignatarioTrigger');
         }
 
         // ======================================

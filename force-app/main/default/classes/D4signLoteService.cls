@@ -1,125 +1,161 @@
 public with sharing class D4signLoteService {
 
     // =========================================
-    // 1. CRIAR BINARY FILES
+    // CRIAR LOTE COMPLETO
     // =========================================
-    public static void criarBinaryFiles(Integer quantidade) {
 
-        List<D4signBinaryFile__c> binaries = new List<D4signBinaryFile__c>();
+    public static List<D4SignEnvelope__c> criarLote(Integer quantidade) {
 
-        for (Integer i = 1; i <= quantidade; i++) {
-            binaries.add(new D4signBinaryFile__c(
-                Name = 'Documento Teste ' + Datetime.now().getTime() + '_' + i,
-                AdicionarAnexo__c = true,
-                ContentDocumentId__c = '069bm00000KLOLaAAP',
-                mimeType__c = 'application/pdf'
-            ));
+        if (quantidade == null || quantidade <= 0) {
+            throw new IllegalArgumentException('A quantidade deve ser maior que zero.');
         }
 
-        insert binaries;
 
-        System.debug('Binary Files criados: ' + binaries.size());
+        // =========================================
+        // 1. CRIAR ENVELOPES
+        // =========================================
+        List<D4SignEnvelope__c> envelopes = criarEnvelopes(quantidade);
+        System.debug('Envelopes criados: ' + envelopes.size());
+
+
+        // =========================================
+        // 2. CRIAR DOCUMENTOS
+        // =========================================
+        List<D4SignDocumento__c> documentos = criarDocumentos(quantidade, envelopes);
+        System.debug('Documentos criados: ' + documentos.size());
+
+
+        // =========================================
+        // 3. CRIAR SIGNATÁRIOS
+        // =========================================
+        List<D4SignSignatario__c> signatarios = criarSignatarios(quantidade, envelopes);
+        System.debug('Signatários criados: ' + signatarios.size());
+
+
+        // =========================================
+        // 4. ATUALIZAR ENVELOPES
+        // =========================================
+        // Cada envelope recebe:
+        // - Documento relacionado
+        // - Signatário relacionado
+        // =========================================
+
+        List<D4SignEnvelope__c> envelopesUpdate = new List<D4SignEnvelope__c>();
+
+        for (Integer i = 0; i < envelopes.size(); i++) {
+            envelopesUpdate.add(
+                new D4SignEnvelope__c(
+                    Id = envelopes[i].Id,
+                    D4SignDocumento__c = documentos[i].Id,
+                    D4SignSignatario__c = signatarios[i].Id,
+                    D4SignComandos__c = 'Ativar'
+                )
+            );
+        }
+
+        if (!envelopesUpdate.isEmpty()) {
+            update envelopesUpdate;
+        }
+
+        System.debug('Envelopes atualizados: ' + envelopesUpdate.size());
+
+        return envelopesUpdate;
     }
 
 
     // =========================================
-    // 2. CRIAR SIGNATÁRIOS (BUSCA binary)
+    // 1. CRIAR DOCUMENTOS
     // =========================================
-    public static void criarSignatarios(Integer quantidade) {
+    public static List<D4SignDocumento__c> criarDocumentos(Integer quantidade, List<D4SignEnvelope__c> envelopes) {
 
-        // Apenas binaries com DocumentId preenchido (já passou na API)
-        List<D4signBinaryFile__c> binaries = [
-            SELECT Id, DocumentId__c, Name
-            FROM D4signBinaryFile__c
-            WHERE DocumentId__c != NULL
-            ORDER BY CreatedDate DESC
-            LIMIT :quantidade
-        ];
+        List<D4SignDocumento__c> documentos = new List<D4SignDocumento__c>();
 
-        List<D4signSigner__c> signers = new List<D4signSigner__c>();
+        for (Integer i = 0; i < quantidade; i++) {
 
-        Integer i = 1;
-
-        for (D4signBinaryFile__c bin : binaries) {
-
-            signers.add(new D4signSigner__c(
-                Name = 'Signatário Teste',
-                D4sign_sms_number__c = '16996420887',
-                D4signAct__c = '1',
-                D4signEmail__c = 'email' + i + '@teste.com',
-                documentId__c = bin.DocumentId__c, // ainda necessário pra API
-                ClicksignIntegrar__c = true
-            ));
-
-            i++;
+            documentos.add(
+                new D4SignDocumento__c(
+                    Name = 'Documento Teste ' + Datetime.now().getTime() + '_' + (i + 1),
+                    D4SignIntegrar__c = false,
+                    D4SignBase64_binary_file__c = '069gK00000Bnw2vQAB',
+                    D4SignMime_type__c = 'application/pdf',
+                    D4SignTipoAnexo__c = 'Anexo principal',
+                    // Vincula o documento ao envelope
+                    D4SignEnvelope__c = envelopes[i].Id
+                )
+            );
         }
 
-        insert signers;
+        insert documentos;
 
-        System.debug('Signatários criados: ' + signers.size());
+        System.debug('Documentos criados: ' + documentos.size());
+
+        return documentos;
     }
 
 
     // =========================================
-    // 3. CRIAR DOCUMENTOS (LOOKUP REAL)
+    // 2. CRIAR SIGNATÁRIOS
     // =========================================
-    public static void criarDocumentosEnvio(Integer quantidade) {
+    public static List<D4SignSignatario__c> criarSignatarios( Integer quantidade, List<D4SignEnvelope__c> envelopes) {
 
-        // Binary Files válidos
-        List<D4signBinaryFile__c> binaries = [
-            SELECT Id, DocumentId__c
-            FROM D4signBinaryFile__c
-            WHERE DocumentId__c != NULL
-            ORDER BY CreatedDate DESC
-            LIMIT :quantidade
-        ];
+        List<D4SignSignatario__c> signatarios = new List<D4SignSignatario__c>();
 
-        // Signers válidos (já processados pela API)
-        List<D4signSigner__c> signers = [
-            SELECT Id, documentId__c
-            FROM D4signSigner__c
-            WHERE documentId__c != NULL
-            ORDER BY CreatedDate DESC
-            LIMIT :quantidade
-        ];
+        for (Integer i = 0; i < quantidade; i++) {
 
-        // Mapear signer pelo documentId
-        Map<String, D4signSigner__c> signerPorDocumento = new Map<String, D4signSigner__c>();
+            signatarios.add(
+                new D4SignSignatario__c(
 
-        for (D4signSigner__c s : signers) {
-            signerPorDocumento.put(s.documentId__c, s);
+                    Name = 'Signatário Teste',
+                    D4SignSms_number__c = '16996420887',
+                    D4SignAct__c = '1 = Assinar',
+                    D4signEmail__c = 'email.usp.esalq' + (i + 1) + '@teste.com',
+                    D4SignEmailBefore__c = 'email.usp.esalq' + (i + 1) + '@teste.com',
+                    D4signAssinatura_presencial__c = '0 = Não presencial',
+                    D4SignCertificadoicpbr__c = '0 = Assinatura padrão D4Sign',
+                    D4SignEnvio__c = 'email',
+                    D4SignForeign__c = '0 = Possui CPF',
+                    D4SignForeign_lang__c = 'pt = Português',
+                    D4SignIntegrar__c = false,
+                    // Vincula o signatário ao envelope
+                    D4SignEnvelope__c = envelopes[i].Id
+                )
+            );
         }
 
-        List<D4signDocument__c> docs = new List<D4signDocument__c>();
+        insert signatarios;
 
-        for (D4signBinaryFile__c bin : binaries) {
+        System.debug('Signatários criados: ' + signatarios.size());
 
-            if (!signerPorDocumento.containsKey(bin.DocumentId__c)) {
-                continue;
-            }
+        return signatarios;
+    }
 
-            D4signSigner__c signer = signerPorDocumento.get(bin.DocumentId__c);
 
-            docs.add(new D4signDocument__c(
-                Name = 'Documento Teste',
-                D4sign_BinaryFile__c = bin.Id, 
-                D4sign_Signer__c = signer.Id,
-                D4sign_document_n__c = false,
-                D4sign_message__c = 'Prezado(a), você foi atribuído como signatário do documento.',
-                D4sign_skip_email__c = '0',
-                D4signFile__c = 'PDF',
-                D4signWorkFlow__c = '1',
-                EnviarPara__c = 'Email',
-                Fase__c = '1 - Processando',
-                ClicksignIntegrar__c = true,
-                Ativar__c = true,
-                language__c = 'pt',
-                sign_limit_date__c = Date.today().addDays(7)
-            ));
+    // =========================================
+    // 3. CRIAR ENVELOPES
+    // =========================================
+    public static List<D4SignEnvelope__c> criarEnvelopes(Integer quantidade) {
+
+        List<D4SignEnvelope__c> envelopes = new List<D4SignEnvelope__c>();
+
+        for (Integer i = 0; i < quantidade; i++) {
+
+            envelopes.add(
+                new D4SignEnvelope__c(
+                    Name = 'Envelope Teste ' + Datetime.now().getTime() + '_' + (i + 1),
+                    D4SignIntegrar__c = false,
+                    D4SignMessage__c = 'Prezado, favor assinar o documento digitalmente',
+                    D4SignSign_limit_date__c = Date.today().addDays(7),
+                    D4SignSkip_email__c = '0',
+                    D4SignStatus__c = 'draft',
+                    D4SignWorkflow__c ='0'
+                )
+            );
         }
 
-        insert docs;
+        insert envelopes;
 
-        System.debug('Documentos enviados: ' + docs.size());
+        System.debug('Envelopes criados: ' + envelopes.size());
+
+        return envelopes;
     }
 }
