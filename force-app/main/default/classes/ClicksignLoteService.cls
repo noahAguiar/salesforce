@@ -51,11 +51,11 @@ public with sharing class ClicksignLoteService {
         for (ClicksignEnvelope__c env : envelopes) {
 
             docs.add(new ClicksignDocumento__c(
-                Name = 'Documento ' + i + '.pdf',
+                Name = 'Documento ' + i,
                 ClicksignIntegrar__c = false,
                 ClicksignStatus__c = 'draft',
                 ClicksignEnvelope__c = env.Id,
-                ClicksignContent_base64__c = '069gK00000BLsrtQAD'
+                ClicksignContent_base64__c = '069gK00000Bnw2vQAB'
             ));
 
             i++;
