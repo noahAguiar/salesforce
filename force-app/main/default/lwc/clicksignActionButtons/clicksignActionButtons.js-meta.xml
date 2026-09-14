@@ -21,6 +21,13 @@
                 type="String"
                 label="Ação Selecionada"
             />
+
+            <property
+                name="recordId"
+                type="String"
+                label="Record Id"
+                role="inputOnly"
+            />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

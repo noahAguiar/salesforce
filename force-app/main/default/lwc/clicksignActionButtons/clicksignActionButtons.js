@@ -6,6 +6,7 @@ import {
 
 export default class ActionButtons extends LightningElement {
 
+    @api recordId;
     @api status;
     @api selectedAction;
     @api availableActions;
@@ -35,9 +36,9 @@ export default class ActionButtons extends LightningElement {
                         cssClass: 'btn btn-primary'
                     },
                     {
-                        label: 'Download Documento Assinado',
-                        value: 'Download Documento Assinado',
-                        cssClass: 'btn btn-primary'
+                        label: 'Visualizar Documento Assinado',
+                        value: 'Visualizar Documento Assinado',
+                        cssClass: 'btn btn-secondary'
                     }
                 ];
 
@@ -64,6 +65,17 @@ export default class ActionButtons extends LightningElement {
 
         const value = event.currentTarget.dataset.value;
 
+        // ação especial para download
+        if (value === 'Visualizar Documento Assinado') {
+
+            window.open(
+                `/apex/ClicksignVisualizarDocumento?envId=${this.recordId}`,
+                '_blank'
+            );
+
+            return;
+        }
+
         this.selectedAction = value;
 
         this.dispatchEvent(
@@ -73,7 +85,6 @@ export default class ActionButtons extends LightningElement {
             )
         );
 
-        // Avança para a próxima tela
         if (
             this.availableActions &&
             this.availableActions.includes('NEXT')

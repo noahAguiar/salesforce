@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>D4SignAct__c</fullName>
+    <label>Ação da assinatura</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>1 = Assinar</fullName>
+                <default>true</default>
+                <label>1 = Assinar</label>
+            </value>
+            <value>
+                <fullName>2 = Aprovar</fullName>
+                <default>false</default>
+                <label>2 = Aprovar</label>
+            </value>
+            <value>
+                <fullName>3 = Reconhecer</fullName>
+                <default>false</default>
+                <label>3 = Reconhecer</label>
+            </value>
+            <value>
+                <fullName>4 = Assinar como parte</fullName>
+                <default>false</default>
+                <label>4 = Assinar como parte</label>
+            </value>
+            <value>
+                <fullName>5 = Assinar como testemunha</fullName>
+                <default>false</default>
+                <label>5 = Assinar como testemunha</label>
+            </value>
+            <value>
+                <fullName>6 = Assinar como interveniente</fullName>
+                <default>false</default>
+                <label>6 = Assinar como interveniente</label>
+            </value>
+            <value>
+                <fullName>7 = Acusar recebimento</fullName>
+                <default>false</default>
+                <label>7 = Acusar recebimento</label>
+            </value>
+            <value>
+                <fullName>8 = Assinar como emissor, endossante e avalista</fullName>
+                <default>false</default>
+                <label>8 = Assinar como emissor, endossante e avalista</label>
+            </value>
+            <value>
+                <fullName>9 = Assinar como emissor, endossante, avalista, fiador</fullName>
+                <default>false</default>
+                <label>9 = Assinar como emissor, endossante, avalista, fiador</label>
+            </value>
+            <value>
+                <fullName>10 = Assinar como fiador</fullName>
+                <default>false</default>
+                <label>10 = Assinar como fiador</label>
+            </value>
+            <value>
+                <fullName>11 = Assinar como parte e fiador</fullName>
+                <default>false</default>
+                <label>11 = Assinar como parte e fiador</label>
+            </value>
+            <value>
+                <fullName>12 = Assinar como responsável solidário</fullName>
+                <default>false</default>
+                <label>12 = Assinar como responsável solidário</label>
+            </value>
+            <value>
+                <fullName>13 = Assinar como parte e responsável solidário</fullName>
+                <default>false</default>
+                <label>13 = Assinar como parte e responsável solidário</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

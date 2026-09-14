@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ClicksignRole__c</fullName>
+    <label>Qualificação desejada</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>sign</fullName>
+                <default>true</default>
+                <label>sign</label>
+            </value>
+            <value>
+                <fullName>party</fullName>
+                <default>false</default>
+                <label>party</label>
+            </value>
+            <value>
+                <fullName>contractor</fullName>
+                <default>false</default>
+                <label>contractor</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,40 +1,23 @@
 public without sharing class D4SignSignatarioTriggerHandler extends TriggerHandler {
 
     public override void afterInsert() {
-        System.debug('### SIGNATÁRIO AFTER INSERT - NÃO INTEGRA');
+        System.debug('### ENTROU NO AFTER INSERT');
+        enqueueIntegration(Trigger.new);
     }
 
     public override void afterUpdate() {
-        System.debug('### SIGNATÁRIO AFTER UPDATE');
-
-        List<D4SignSignatario__c> signatariosParaIntegrar =
-            new List<D4SignSignatario__c>();
-
-        for (D4SignSignatario__c signatario : Trigger.new) {
-
-            D4SignSignatario__c antigo =
-                (D4SignSignatario__c) Trigger.oldMap.get(signatario.Id);
-
-            // Só integra quando mudar de false/null para true
-            if (
-                signatario.D4SignIntegrar__c == true &&
-                antigo.D4SignIntegrar__c != true
-            ) {
-                signatariosParaIntegrar.add(signatario);
-            }
-        }
-
-        enqueueIntegration(signatariosParaIntegrar);
+        System.debug('### ENTROU NO AFTER UPDATE');
+        enqueueIntegration(Trigger.new);
     }
 
-    public override void afterDelete() {
-
-        Map<Id, String> envelopeExternalIdMap =
-            new Map<Id, String>();
+    public override void afterDelete(){
+        // ======================================
+        // MONTA MAP DE ENVELOPE EXTERNO
+        // ======================================
+        Map<Id, String> envelopeExternalIdMap = new Map<Id, String>();
 
         for (D4SignSignatario__c s : [
-            SELECT Id,
-                   D4SignEnvelope__r.D4SignDocumento__r.D4SignUuid_document__c
+            SELECT Id, D4SignEnvelope__r.D4SignDocumento__r.D4SignUuid_document__c
             FROM D4SignSignatario__c
             WHERE Id IN :Trigger.oldMap.keySet()
             ALL ROWS
@@ -45,6 +28,9 @@ public without sharing class D4SignSignatarioTriggerHandler extends TriggerHandl
             );
         }
 
+        // ======================================
+        // ENQUEUE DELETE
+        // ======================================
         System.enqueueJob(
             new D4SignSignerQueueableIntegration(
                 new List<Id>(Trigger.oldMap.keySet()),
@@ -54,6 +40,9 @@ public without sharing class D4SignSignatarioTriggerHandler extends TriggerHandl
         );
     }
 
+    /* ======================================
+       ENVIA IDS PARA O QUEUEABLE
+       ====================================== */
     private static void enqueueIntegration(
         List<D4SignSignatario__c> signatarios
     ) {
@@ -61,9 +50,10 @@ public without sharing class D4SignSignatarioTriggerHandler extends TriggerHandl
         Set<Id> signatarioIds = new Set<Id>();
 
         for (D4SignSignatario__c signatario : signatarios) {
-
-            if (signatario.Id != null) {
-                signatarioIds.add(signatario.Id);
+            if (signatario.Id != null && 
+                signatario.D4SignIntegrar__c) {
+                
+                    signatarioIds.add(signatario.Id);
             }
         }
 
@@ -78,3 +68,44 @@ public without sharing class D4SignSignatarioTriggerHandler extends TriggerHandl
         }
     }
 }
+
+
+// public without sharing class D4SignSignatarioTriggerHandler extends TriggerHandler {
+
+// public override void afterInsert() {
+//     System.debug('### ENTROU NO AFTER INSERT');
+//     publishD4SignSignatarioIntegrate(Trigger.new);
+// }
+
+// public override void afterUpdate() {
+//     System.debug('### ENTROU NO AFTER UPDATE');
+//     publishD4SignSignatarioIntegrate(Trigger.new);
+// }
+
+
+//     private static void publishD4SignSignatarioIntegrate(List<D4SignSignatario__c> signatarios) {
+
+//         List<D4signIntegration__e> events = new List<D4signIntegration__e>();
+
+//         for (D4SignSignatario__c signatario : signatarios) {
+//             events.add(new D4signIntegration__e(
+//                 D4SignSignatario__c = signatario.Id
+//             ));
+//         }
+
+//         if (!events.isEmpty()) {
+//             List<Database.SaveResult> results = EventBus.publish(events);
+
+//             for (Database.SaveResult sr : results) {
+//                 if (!sr.isSuccess()) {
+//                     for (Database.Error err : sr.getErrors()) {
+//                         System.debug(
+//                             LoggingLevel.ERROR,
+//                             'Erro ao publicar Platform Event: ' + err.getMessage()
+//                         );
+//                     }
+//                 }
+//             }
+//         }
+//     }
+// }

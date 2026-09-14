@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ClicksignDocumento__c</fullName>
+    <deleteConstraint>Cascade</deleteConstraint>
+    <label>Clicksign: Documento</label>
+    <referenceTo>ClicksignDocumento__c</referenceTo>
+    <relationshipLabel>Clicksign: Qualificações</relationshipLabel>
+    <relationshipName>ClicksignQualificacoes</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>
