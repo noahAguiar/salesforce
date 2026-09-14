@@ -28,6 +28,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // Response: [{"uuid_safe":"f8f48a97-f161-4188-b795-d2f082815218","name-safe":"Salesforce"}]
         return send(req, 'Buscando todos os cofres da D4sign');
@@ -43,6 +44,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // [{"total_documents":0,"total_in_this_page":0,"current_page":1,"total_pages":0}]
         return send(req, 'Buscando todos os documentos do cofre da D4sign');
@@ -58,6 +60,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // [{"uuid_safe":"f8f48a97-f161-4188-b795-d2f082815218","uuid_folder":"b593b67f-1f4e-4e20-8f70-e48b83917500","name":"Teste","dt_cadastro":"2026-04-26 17:03:33"}]
         return send(req, 'Buscando todas as pastas do cofre da D4sign');
@@ -82,7 +85,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(body);
-
+        req.setTimeout(120000);
         return send(req, 'Criando pasta no cofre da D4sign');
     }
 
@@ -112,6 +115,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(body);
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // {"message":"Folder changed"}
         return send(req, 'Renomeando pasta no cofre da D4sign');
@@ -150,7 +154,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(body);
-        
+        req.setTimeout(120000);
         return send(req, 'Criando lote de documentos na D4sign');
     }
 
@@ -169,6 +173,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // {"credit":"105","sent":0,"used_balance":"0\/105","sms":{"credit_sms":null,"sent_sms":null,"used_balance_sms":"\/"},"whatsapp":{"credit_whatsapp":null,"sent_whatsapp":null,"used_balance_whatsapp":"\/"}}
         return send(req, 'Buscando saldo da conta na D4sign');
@@ -205,6 +210,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(body);
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // {"message":"success","uuid":"409509d4-94da-4de3-b969-68a345c4ac7d"}
         return send(req, 'Criando documento binário na D4sign');
@@ -236,6 +242,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(body);
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // {"message":"File created"}
         return send(req, 'Criando documento anexado ao documento principal na D4sign');
@@ -259,6 +266,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // [{"total_documents":1,"total_in_this_page":1,"current_page":1,"total_pages":1},{"uuidDoc":"42facacb-3f9a-45f5-95a8-bf86afc2f45b","nameDoc":"documentoTeste","type":"application\/pdf","size":"573","pages":null,"uuidSafe":"f8f48a97-f161-4188-b795-d2f082815218","safeName":"Salesforce","statusId":"2","statusName":"Aguardando Signat\u00e1rios","statusComment":null,"whoCanceled":null}]
         return send(req, 'Buscando todos os documentos da D4sign');
@@ -282,6 +290,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // [{"uuidDoc":"42facacb-3f9a-45f5-95a8-bf86afc2f45b","nameDoc":"documentoTeste","type":"application\/pdf","size":"573","pages":null,"uuidSafe":"f8f48a97-f161-4188-b795-d2f082815218","safeName":"Salesforce","statusId":"2","statusName":"Aguardando Signat\u00e1rios","statusComment":null,"whoCanceled":null}]
         return send(req, 'Buscando documento na D4sign');
@@ -305,6 +314,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // {"total_documents":1,"total_in_this_page":1,"current_page":1,"total_pages":1},{"uuidDoc":"42facacb-3f9a-45f5-95a8-bf86afc2f45b","nameDoc":"documentoTeste","type":"application\/pdf","size":"573","pages":null,"uuidSafe":"f8f48a97-f161-4188-b795-d2f082815218","safeName":"Salesforce","statusId":"2","statusName":"Aguardando Signat\u00e1rios","statusComment":null,"whoCanceled":null,"list":null}]
         return send(req, 'Buscando documentos por fase na D4sign');
@@ -336,6 +346,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(body);
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
                 // {"doc_principal":"https:\/\/sandbox.d4sign.com.br\/email\/docoriginalshowV2\/Visualizar%20documento?url=aHR0cHM6Ly9jb250cmF0b2F6dWxtZWRpYWRldi5zMy5zYS1lYXN0LTEuYW1hem9uYXdzLmNvbS8xN2U3NGQ3YS00NWQ1LTQ0YjEtYWUwOS02ZjM0YTA1Y2FmYjMvNDJmYWNhY2ItM2Y5YS00NWY1LTk1YTgtYmY4NmFmYzJmNDViL29yaWdpbmFsLnBkZj94LWFtei1zZXJ2ZXItc2lkZS1lbmNyeXB0aW9uLWN1c3RvbWVyLWtlWT1abUZoWldObFptSmpNR1UwTkROaU16bGhZakkzWm1Ga1lUSmlNalUyTnprJTNEJngtYW16LXNlcnZlci1zaWRlLWVuY3J5cHRpb24tY3VzdG9tZXIta2V5LU1ENT1
         return send(req, 'Gerando visualização do documento na D4sign');
@@ -369,6 +380,7 @@ public with sharing class D4SignRequest {
         req.setHeader('Content-Type', 'application/json');
         req.setHeader('accept', 'application/json');
         req.setBody(body);
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // {"message":"File sent to successfully signing","mensagem_pt":"Documento enviado para assinatura."}
         return send(req, 'Enviando documento para assinatura na D4sign');
@@ -398,6 +410,7 @@ public with sharing class D4SignRequest {
         req.setMethod('POST');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // [{"uuidDoc":"42facacb-3f9a-45f5-95a8-bf86afc2f45b","nameDoc":"documentoTeste","type":"application\/pdf","size":"573","pages":null,"uuidSafe":"f8f48a97-f161-4188-b795-d2f082815218","safeName":"Salesforce","statusId":6,"statusName":"Cancelado","statusComment":"Teste de cancelamento","whoCanceled":null
         
@@ -431,6 +444,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(body);
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // {"message":"Message sent"}
         return send(req, 'Reenviando link do documento na D4sign');
@@ -455,6 +469,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // [{"uuidDoc":"409509d4-94da-4de3-b969-68a345c4ac7d","nameDoc":"teste documento","type":"application\/pdf","size":"578","pages":null,"uuidSafe":"f8f48a97-f161-4188-b795-d2f082815218","safeName":"Salesforce","statusId":"3","statusName":"Aguardando Assinaturas","statusComment":null,"whoCanceled":null,"list":[{"key_signer":"MjQzNTg1","user_name":null,"user_document":null,"email":"1@grupo.d4sign.com.br","signed":"0","type":"1","nomenclatura":"Assinar","foreign":"0","certificadoicpbr":"0","assinatura_presencial":"0","embed_methodauth":"email","embed_smsnumber":null,"email_sent":"1","email_sent_status":null,"email_sent_message":null,"date":"2026-05-07 11:28:02","upload_allowed":"0","docauth":"0","docauthandselfie":"0","password_code":null,"auth_pix":"0","date_trigger":"2026-05-07 11:31:47"}]}]
         return send(req, 'Listando signatários do documento na D4sign');
@@ -475,6 +490,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // [{"uuid_grupo":"8a0e2857-d43d-4249-af39-747a6b6b7750","nome":"Representantes legais"}]
         return send(req, 'Listando grupos do cofre na D4sign');
@@ -495,6 +511,7 @@ public with sharing class D4SignRequest {
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             // {"name_group":"Representantes legais","group_details":[{"uuid_conta":"17e74d7a-45d5-44b1-ae09-6f34a05cafb3","uuid_grupo":"8a0e2857-d43d-4249-af39-747a6b6b7750","email":"omegazworld@icloud.com","tipo_assinatura":"5","certificado_digital":"0","doc_auth":"0","assinatura_presencial":"0","estrangeiro":"0","removido":"0","dt_cadastro":"2026-05-07 12:40:00","desativar_remocao":"0","signatario_editavel":"0","doc_authselfie":"0","sequencia":"1","upload_permitido":"0","upload_obs":null,"clausula_destaque":"0","videoselfie":"0","tokensms":"0","tokenwhats":"0","senha":null,"nome_tipo_assinatura":"Assinar como testemunha"},{"uuid_conta":"17e74d7a-45d5-44b1-ae09-6f34a05cafb3","uuid_grupo":"8a0e2857-d43d-4249-af39-747a6b6b7750","email":"noah.aguiar@icloud.com","tipo_assinatura":"5","certificado_digital":"0","doc_auth":"0","assinatura_presencial":"0","estrangeiro":"0","removido":"0","dt_cadastro":"2026-05-07 12:40:16","desativar_remocao":"0","signatario_editavel":"0","doc_authselfie":"0","sequencia":"2","upload_permitido":"0","upload_obs":null,"clausula_destaque":"0","videoselfie":"0","tokensms":"0","tokenwhats":"0","senha":null,"nome_tipo_assinatura":"Assinar como testemunha"},{"uuid_conta":"17e74d7a-45d5-44b1-ae09-6f34a05cafb3","uuid_grupo":"8a0e2857-d43d-4249-af39-747a6b6b7750","email":"noah.aguiar@usp.br","tipo_assinatura":"4","certificado_digital":"0","doc_auth":"0","assinatura_presencial":"0","estrangeiro":"0","removido":"0","dt_cadastro":"2026-05-07 12:40:26","desativar_remocao":"0","signatario_editavel":"0","doc_authselfie":"0","sequencia":"3","upload_permitido":"0","upload_obs":null,"clausula_destaque":"0","videoselfie":"0","tokensms":"0","tokenwhats":"0","senha":null,"nome_tipo_assinatura":"Assinar como parte"}]}
         return send(req, 'Buscando detalhes do grupo na D4sign');
@@ -558,6 +575,7 @@ public with sharing class D4SignRequest {
         req.setBody(body);
         // EXEMPLO DE RESPONSE:
             // {"message":[{"key_signer":"MjQzNjI5","email":"omegazworld@icloud.com","act":"1","foreign":"0","certificadoicpbr":0,"assinatura_presencial":0,"doc_auth":"0","embed_methodauth":"email","embed_smsnumber":"+","upload_allow":"0","upload_obs":"","docauthandselfie":0,"skipemail":0,"whatsapp":0,"password_code":"","auth_pix":0,"videoselfie":"0","status":"created","success":"1"}]}
+        req.setTimeout(120000);
         return send(req, 'Criando signatários do documento na D4sign');
     }
 
@@ -595,7 +613,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(JSON.serialize(bodyWrapper));
-
+        req.setTimeout(120000);
         return send(req, 'Criando signatário na D4sign');
     }
 
@@ -627,6 +645,7 @@ public with sharing class D4SignRequest {
         req.setBody(body);
         // EXEMPLO DE RESPONSE:
             // {"message":"E-mail changed","mensagem_pt":"E-mail alterado."}
+        req.setTimeout(120000);
         return send(req, 'Editando e-mail do signatário na D4sign');
     }
 
@@ -657,6 +676,7 @@ public with sharing class D4SignRequest {
         req.setBody(body);
         // EXEMPLO DE RESPONSE:
             // {"message":"SMS number changed","mensagem_pt":"N\u00famero alterado."}
+        req.setTimeout(120000);
         return send(req, 'Editando número de SMS do signatário na D4sign');
     }
 
@@ -687,6 +707,7 @@ public with sharing class D4SignRequest {
         req.setBody(body);
         // EXEMPLO DE RESPONSE:
             // {"message":"Password code changed","mensagem_pt":"C\u00f3digo alterado."}
+        req.setTimeout(120000);
         return send(req, 'Alterando código de senha do signatário na D4sign');
     }
 
@@ -716,6 +737,7 @@ public with sharing class D4SignRequest {
         req.setBody(body);
         // EXEMPLO DE RESPONSE:
             // {"message":"E-mail has removed","mensagem_pt":"Signat\u00e1rio removido."}
+        req.setTimeout(120000);
         return send(req, 'Removendo signatário do documento na D4sign');
     }
 
@@ -748,6 +770,7 @@ public with sharing class D4SignRequest {
         req.setBody(body);
         // EXEMPLO DE RESPONSE:
             // {"uuid-doc":"409509d4-94da-4de3-b969-68a345c4ac7d","email":"1@grupo.d4sign.com.br","name":"Noah Teste","documentation":91338247387,"birthday":"30-08-2006","status":"added"}
+        req.setTimeout(120000);
         return send(req, 'Alterando informações do signatário na D4sign');
     }
 
@@ -765,7 +788,7 @@ public with sharing class D4SignRequest {
         req.setEndpoint(url);
         req.setMethod('GET');
         req.setHeader('accept', 'application/json');
-
+        req.setTimeout(120000);
         return send(req, 'Buscando link de assinatura na D4sign');
     }
 
@@ -790,7 +813,7 @@ public with sharing class D4SignRequest {
         req.setHeader('accept', 'application/json');
         // EXEMPLO DE RESPONSE:
             // [{"uuid":"409509d4-94da-4de3-b969-68a345c4ac7d","webhook_url":"https:\/\/my.salesforce-sites.com\/hook\/services\/apexrest\/d4sign\/hook\/catch\/v1"}]
-            
+        req.setTimeout(120000);    
         return send(req, 'Listando webhooks do documento na D4sign');
     }
 
@@ -817,6 +840,7 @@ public with sharing class D4SignRequest {
         req.setHeader('Accept', 'application/json');
         req.setHeader('Content-Type', 'application/json');
         req.setBody(JSON.serialize(body));
+        req.setTimeout(120000);
 
         System.debug('D4SIGN ENDPOINT: ' + endpoint);
         System.debug('D4SIGN BODY: ' + req.getBody());

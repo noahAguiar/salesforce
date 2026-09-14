@@ -62,7 +62,7 @@ public class ClicksignSignatarioUpdateService {
             );
         }
 
-        // Rubrica
+        // Rubrica (busca para todos - signatário sem rubrica simplesmente não aparece no mapa)
         for (ClicksignRubrica__c rubrica : [
             SELECT
                 Id,
@@ -182,7 +182,9 @@ public class ClicksignSignatarioUpdateService {
                             auth = autenticacao.ClicksignAuth__c;
                         }
 
-                        pages = rubrica.ClicksignPages__c;
+                        if (rubrica != null) {
+                            pages = rubrica.ClicksignPages__c;
+                        }
 
                         resultBulkRequirements =
                             ClicksignRequest.postBulkRequirements( signatario.ClicksignEnvelope__r.ClicksignIDExterno__c, documentoExternalId, externalId, role, auth, pages );

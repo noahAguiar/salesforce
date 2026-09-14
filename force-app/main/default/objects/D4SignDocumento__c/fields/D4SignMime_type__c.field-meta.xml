@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>D4SignMime_type__c</fullName>
+    <label>Extensão do arquivo</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>application/pdf</fullName>
+                <default>true</default>
+                <label>application/pdf</label>
+            </value>
+            <value>
+                <fullName>image/jpg</fullName>
+                <default>false</default>
+                <label>image/jpg</label>
+            </value>
+            <value>
+                <fullName>image/png</fullName>
+                <default>false</default>
+                <label>image/png</label>
+            </value>
+            <value>
+                <fullName>application/msword</fullName>
+                <default>false</default>
+                <label>application/msword</label>
+            </value>
+            <value>
+                <fullName>application/vnd.openxmlformats-officedocument.wordprocessingml.document</fullName>
+                <default>false</default>
+                <label>application/vnd.openxmlformats-officedocument.wordprocessingml.document</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

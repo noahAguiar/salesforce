@@ -40,24 +40,24 @@ public without sharing class ClicksignRubricaTriggerHandler extends TriggerHandl
     }
 
     private static void enqueueIntegration(
-        List<ClicksignRubrica__c> rubricas
+        List<ClicksignRubrica__c> qualificacoes
     ) {
 
-        Set<Id> rubricaIds = new Set<Id>();
+        Set<Id> qualificacaoIds = new Set<Id>();
 
-        for (ClicksignRubrica__c rubrica : rubricas) {
-            if (rubrica.Id != null &&
-                rubrica.ClicksignIntegrar__c) {
+        for (ClicksignRubrica__c qualificacao : qualificacoes) {
+            if (qualificacao.Id != null &&
+                qualificacao.ClicksignIntegrar__c) {
 
-                rubricaIds.add(rubrica.Id);
+                qualificacaoIds.add(qualificacao.Id);
             }
         }
 
-        if (!rubricaIds.isEmpty()) {
+        if (!qualificacaoIds.isEmpty()) {
 
             System.enqueueJob(
                 new ClicksignRubricaQueueableIntegration(
-                    new List<Id>(rubricaIds),
+                    new List<Id>(qualificacaoIds),
                     false,
                     null
                 )

@@ -47,6 +47,8 @@ public class ClicksignDocumentoUpdateService {
                         .setDurationMs(result.durationMs)
                         .setExecutedAt(result.executedAt)
                         .setSuccess(result.success)
+                        .setErrorMessage(result.errorMessage)
+                        .setExceptionStackTrace(result.exceptionStackTrace)
                         .add();
 
                     if (!result.success) continue;
@@ -86,11 +88,14 @@ public class ClicksignDocumentoUpdateService {
                         .setClicksignDocumento(documento.Id)
                         .setEndpoint(result.endpoint)
                         .setMethod(result.method)
+                        .setRequestBody(result.request != null ? result.request.getBody() : null)
                         .setResponseBody(result.responseBody)
                         .setStatusCode(result.statusCode)
                         .setDurationMs(result.durationMs)
                         .setExecutedAt(result.executedAt)
                         .setSuccess(result.success)
+                        .setErrorMessage(result.errorMessage)
+                        .setExceptionStackTrace(result.exceptionStackTrace)
                         .add();
 
                     if (!result.success) continue;

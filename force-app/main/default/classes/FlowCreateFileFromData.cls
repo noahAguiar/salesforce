@@ -1,6 +1,9 @@
 public with sharing class FlowCreateFileFromData {
 
-    // ========= INPUT =========
+    // ==========================================
+    // INPUT
+    // ==========================================
+
     public class InputWrapper {
 
         @InvocableVariable
@@ -8,6 +11,12 @@ public with sharing class FlowCreateFileFromData {
 
         @InvocableVariable
         public String fileUrl;
+
+        @InvocableVariable
+        public String pageUrl;
+
+        @InvocableVariable
+        public Id contentDocumentId;
 
         @InvocableVariable(required=true)
         public String fileName;
@@ -17,116 +26,219 @@ public with sharing class FlowCreateFileFromData {
 
         @InvocableVariable
         public String shareType;
-    }
 
-    // ========= OUTPUT =========
-    public class OutputWrapper {
         @InvocableVariable
-        public Id ContentDocumentId;
+        public String fileExtension;
     }
 
-    // ========= INVOCABLE =========
+    // ==========================================
+    // OUTPUT
+    // ==========================================
+
+    public class OutputWrapper {
+
+        @InvocableVariable
+        public Id contentDocumentId;
+
+        @InvocableVariable
+        public String status;
+
+        @InvocableVariable
+        public String message;
+    }
+
+    // ==========================================
+    // INVOCABLE
+    // ==========================================
+
     @InvocableMethod(
-        label='Criar Arquivo (Base64 ou URL) e Vincular Registro'
-        description='Cria um arquivo a partir de Base64 ou URL e gera o ContentDocumentLink'
+        label='Criar Arquivo e Vincular Registro'
+        description='Cria arquivo a partir de Base64, URL, Visualforce Page ou ContentDocumentId'
     )
     public static List<OutputWrapper> createFiles(List<InputWrapper> inputs) {
 
         List<OutputWrapper> outputs = new List<OutputWrapper>();
 
-        if (inputs == null || inputs.isEmpty()) {
+        if(inputs == null || inputs.isEmpty()) {
             return outputs;
         }
 
-        List<ContentVersion> versions = new List<ContentVersion>();
-        List<Id> linkedIds = new List<Id>();
-        List<String> shareTypes = new List<String>();
+        List<ContentVersion> versionsToInsert = new List<ContentVersion>();
+        List<InputWrapper> validInputs = new List<InputWrapper>();
 
-        for (InputWrapper input : inputs) {
+        for(InputWrapper input : inputs) {
 
-            Blob fileBlob;
+            try {
 
-            if (!String.isBlank(input.base64String)) {
-                try {
-                    String b64 = input.base64String;
-                    if (b64.contains(',')) {
-                        b64 = b64.substringAfter(',');
-                    }
-                    fileBlob = EncodingUtil.base64Decode(b64);
-                } catch (Exception ex) {
+                Blob fileBlob = getFileBlob(input);
+
+                if(fileBlob == null) {
+
+                    OutputWrapper out = new OutputWrapper();
+                    out.status = 'ERROR';
+                    out.message = 'Não foi possível obter o conteúdo do arquivo.';
+                    outputs.add(out);
+
                     continue;
                 }
+
+                String extension = String.isBlank(input.fileExtension)
+                    ? ''
+                    : '.' + input.fileExtension;
+
+                ContentVersion cv = new ContentVersion();
+                cv.Title = input.fileName;
+                cv.PathOnClient = input.fileName + extension;
+                cv.VersionData = fileBlob;
+
+                versionsToInsert.add(cv);
+                validInputs.add(input);
+
+            } catch (Exception ex) {
+
+                OutputWrapper out = new OutputWrapper();
+                out.status = 'ERROR';
+                out.message = ex.getMessage();
+                outputs.add(out);
             }
-            else if (!String.isBlank(input.fileUrl)) {
-                try {
-                    HttpRequest req = new HttpRequest();
-                    req.setEndpoint(input.fileUrl);
-                    req.setMethod('GET');
-                    req.setTimeout(60000);
-
-                    Http http = new Http();
-                    HttpResponse res = http.send(req);
-
-                    if (res.getStatusCode() == 200) {
-                        fileBlob = res.getBodyAsBlob();
-                    } else {
-                        continue;
-                    }
-                } catch (Exception ex) {
-                    continue;
-                }
-            } else {
-                continue;
-            }
-
-            ContentVersion cv = new ContentVersion();
-            cv.Title = input.fileName;
-            cv.PathOnClient = input.fileName + '.pdf';
-            cv.VersionData = fileBlob;
-
-            versions.add(cv);
-            linkedIds.add(input.linkedEntityId);
-            shareTypes.add(
-                String.isNotBlank(input.shareType) ? input.shareType : 'V'
-            );
         }
 
-        if (versions.isEmpty()) {
+        if(versionsToInsert.isEmpty()) {
             return outputs;
         }
 
-        insert versions;
+        Database.SaveResult[] saveResults =
+            Database.insert(versionsToInsert, false);
 
-        Map<Id, Id> versionToDocument = new Map<Id, Id>();
-        for (ContentVersion cv : [
+        Set<Id> versionIds = new Set<Id>();
+
+        for(Database.SaveResult sr : saveResults) {
+            if(sr.isSuccess()) {
+                versionIds.add(sr.getId());
+            }
+        }
+
+        Map<Id, Id> versionToDocumentMap = new Map<Id, Id>();
+
+        for(ContentVersion cv : [
             SELECT Id, ContentDocumentId
             FROM ContentVersion
-            WHERE Id IN :versions
+            WHERE Id IN :versionIds
         ]) {
-            versionToDocument.put(cv.Id, cv.ContentDocumentId);
+            versionToDocumentMap.put(
+                cv.Id,
+                cv.ContentDocumentId
+            );
         }
 
         List<ContentDocumentLink> links = new List<ContentDocumentLink>();
 
-        for (Integer i = 0; i < versions.size(); i++) {
+        for(Integer i = 0; i < saveResults.size(); i++) {
 
-            Id docId = versionToDocument.get(versions[i].Id);
+            Database.SaveResult sr = saveResults[i];
+            InputWrapper input = validInputs[i];
 
-            ContentDocumentLink cdl = new ContentDocumentLink();
-            cdl.ContentDocumentId = docId;
-            cdl.LinkedEntityId = linkedIds[i];
-            cdl.ShareType = shareTypes[i];
-            cdl.Visibility = 'AllUsers';
-            links.add(cdl);
-
-            // Retorno ContentDocumentId
             OutputWrapper out = new OutputWrapper();
-            out.ContentDocumentId = docId;
+
+            if(sr.isSuccess()) {
+
+                Id contentDocumentId =
+                    versionToDocumentMap.get(sr.getId());
+
+                ContentDocumentLink cdl =
+                    new ContentDocumentLink();
+
+                cdl.ContentDocumentId = contentDocumentId;
+                cdl.LinkedEntityId = input.linkedEntityId;
+                cdl.ShareType =
+                    String.isBlank(input.shareType)
+                        ? 'V'
+                        : input.shareType;
+                cdl.Visibility = 'AllUsers';
+
+                links.add(cdl);
+
+                out.contentDocumentId = contentDocumentId;
+                out.status = 'SUCCESS';
+
+            } else {
+
+                out.status = 'ERROR';
+                out.message =
+                    sr.getErrors()[0].getMessage();
+            }
+
             outputs.add(out);
         }
 
-        insert links;
+        if(!links.isEmpty()) {
+            insert links;
+        }
 
         return outputs;
+    }
+
+    // ==========================================
+    // MÉTODOS AUXILIARES
+    // ==========================================
+
+    private static Blob getFileBlob(InputWrapper input) {
+
+        // Base64
+        if(!String.isBlank(input.base64String)) {
+
+            String b64 = input.base64String;
+
+            if(b64.contains(',')) {
+                b64 = b64.substringAfter(',');
+            }
+
+            return EncodingUtil.base64Decode(b64);
+        }
+
+        // URL externa
+        if(!String.isBlank(input.fileUrl)) {
+
+            HttpRequest req = new HttpRequest();
+            req.setEndpoint(input.fileUrl);
+            req.setMethod('GET');
+            req.setTimeout(60000);
+
+            HttpResponse res =
+                (new Http()).send(req);
+
+            if(res.getStatusCode() == 200) {
+                return res.getBodyAsBlob();
+            }
+
+            return null;
+        }
+
+        // Visualforce Page
+        if(!String.isBlank(input.pageUrl)) {
+
+            PageReference pageRef =
+                new PageReference(input.pageUrl);
+            
+            Blob fileBlob = pageRef.getContent();
+
+            return fileBlob;
+        }
+
+        // ContentDocumentId
+        if(input.contentDocumentId != null) {
+
+            ContentVersion cv = [
+                SELECT VersionData
+                FROM ContentVersion
+                WHERE ContentDocumentId = :input.contentDocumentId
+                AND IsLatest = true
+                LIMIT 1
+            ];
+
+            return cv.VersionData;
+        }
+
+        return null;
     }
 }

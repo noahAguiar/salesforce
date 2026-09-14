@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ClicksignBloqueiaIntegracao</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    ISCHANGED(ClicksignIntegrar__c),
+    PRIORVALUE(ClicksignIntegrar__c) = false,
+    ISBLANK(ClicksignEnvelope__r.ClicksignIDExterno__c)
+)</errorConditionFormula>
+    <errorDisplayField>ClicksignIntegrar__c</errorDisplayField>
+    <errorMessage>Não é possível integrar o signatário pois o envelope ainda não foi integrado.</errorMessage>
+</ValidationRule>

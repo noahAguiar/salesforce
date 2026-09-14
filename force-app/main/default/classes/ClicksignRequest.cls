@@ -26,6 +26,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', clicksignSettings.token__c);
+        req.setTimeout(120000);
         // EXEMPLO DE RESPONSE:
             //{
                 // "data": [],
@@ -83,6 +84,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', clicksignSettings.token__c);
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Criando pasta na Clicksign');
     }
@@ -142,6 +144,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Criando envelope na Clicksign');
     }
@@ -205,6 +208,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Atualizando envelope na Clicksign');
     }
@@ -220,6 +224,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
+        req.setTimeout(120000);
 
         return send(req, 'Excluindo envelope na Clicksign');
     }
@@ -233,6 +238,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
+        req.setTimeout(120000);
 
         return send(req, 'Buscando envelope na Clicksign');
     }
@@ -265,6 +271,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Criando documento na Clicksign');
     }
@@ -298,6 +305,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Atualizando documento na Clicksign');
     }
@@ -319,6 +327,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
+        req.setTimeout(120000);
 
         return send(req, 'Excluindo documento na Clicksign');
     }
@@ -340,6 +349,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
+        req.setTimeout(120000);
 
         return send(req, 'Buscando documento na Clicksign');
     }
@@ -392,6 +402,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Criando signatário na Clicksign');
     }
@@ -413,6 +424,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
+        req.setTimeout(120000);
 
         return send(req, 'Excluindo signatário na Clicksign');
     }
@@ -433,6 +445,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
+        req.setTimeout(120000);
 
         return send(req, 'Buscando signatário na Clicksign');
     }
@@ -476,6 +489,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Criando requirement (' + action + ') na Clicksign');
     }
@@ -496,6 +510,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('Content-Type', 'application/vnd.api+json');
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
+        req.setTimeout(120000);
 
         return send(req, 'Excluindo requirement na Clicksign');
     }
@@ -561,6 +576,7 @@ public with sharing class ClicksignRequest {
         req.setHeader('accept', 'application/vnd.api+json');
         req.setHeader('Authorization', settings.token__c);
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Criando requirements em BULK na Clicksign');
     }
@@ -608,6 +624,7 @@ public with sharing class ClicksignRequest {
         
 
         req.setBody(JSON.serialize(payload));
+        req.setTimeout(120000);
 
         return send(req, 'Encaminhando notificação');
     }
