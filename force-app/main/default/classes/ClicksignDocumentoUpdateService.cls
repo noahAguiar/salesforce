@@ -1,18 +1,37 @@
 public class ClicksignDocumentoUpdateService {
 
-    public static void integrateClicksignDocumentos(List<ClicksignDocumento__c> documentos) {
+    public static void integrateClicksignDocumentos(List<ClicksignDocumento__c> documentosOriginais) {
+
+        // Processa sempre os mais antigos primeiro, evita starvation
+        List<ClicksignDocumento__c> documentos = new List<ClicksignDocumento__c>(documentosOriginais);
+        documentos.sort(); // usa CompareTo se implementado, ou troque por ORDER BY na query de origem
+
+        Integer slots = ClicksignRateLimiter.reserveSlots(documentos.size());
+
+        if (slots == 0) {
+            // Nada a fazer agora; registros continuam com ClicksignIntegrar__c = true
+            // e serão pegos pelo ClicksignRetrySchedulable na próxima janela.
+            return;
+        }
+
+        List<ClicksignDocumento__c> paraProcessar = new List<ClicksignDocumento__c>();
+
+        Integer limite = Math.min(documentos.size(), slots);
+
+        for (Integer i = 0; i < limite; i++) {
+            paraProcessar.add(documentos[i]);
+        }
 
         Logger logger = new Logger();
 
         List<ClicksignDocumento__c> docUpdates = new List<ClicksignDocumento__c>();
         List<ClicksignEnvelope__c> envUpdates = new List<ClicksignEnvelope__c>();
 
-        for (ClicksignDocumento__c documento : documentos){
+        for (ClicksignDocumento__c documento : paraProcessar) {
 
             try {
 
                 CalloutDTO result;
-
                 // ======================================
                 // VALIDAÇÃO INICIAL
                 // ======================================
@@ -147,7 +166,7 @@ public class ClicksignDocumentoUpdateService {
             TriggerHandler.clearBypass('ClicksignEnvelopeTriggerHandler');
         }
 
-        // ======================================
+         // ======================================
         // LOGGER FINAL
         // ======================================
         logger.doInsert();
