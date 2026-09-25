@@ -1,4 +1,5 @@
-public without sharing class ClicksignSignatarioTriggerHandler extends TriggerHandler {
+public without sharing class ClicksignSignatarioTriggerHandler
+    extends TriggerHandler {
 
     public override void afterInsert() {
         enqueueIntegration(Trigger.new);
@@ -10,31 +11,58 @@ public without sharing class ClicksignSignatarioTriggerHandler extends TriggerHa
 
     public override void afterDelete() {
 
-        // ======================================
-        // MONTA MAP DE ENVELOPE EXTERNO
-        // ======================================
-        Map<Id, String> envelopeExternalIdMap = new Map<Id, String>();
+        List<Id> signatarioIds =
+            new List<Id>(Trigger.oldMap.keySet());
 
-        for (ClicksignSignatario__c s : [
-            SELECT Id, ClicksignEnvelope__r.ClicksignIDExterno__c
+        if (signatarioIds.isEmpty()) {
+            return;
+        }
+
+        // ======================================
+        // MAPA: SIGNATÁRIO → ID EXTERNO
+        // ======================================
+        Map<Id, String> signatarioExternalIdById =
+            new Map<Id, String>();
+
+        // ======================================
+        // MAPA: SIGNATÁRIO → ENVELOPE EXTERNO
+        // ======================================
+        Map<Id, String> envelopeExternalIdBySignatarioId =
+            new Map<Id, String>();
+
+        for (ClicksignSignatario__c signatario : [
+            SELECT
+                Id,
+                ClicksignIDExterno__c,
+                ClicksignEnvelope__r.ClicksignIDExterno__c
             FROM ClicksignSignatario__c
-            WHERE Id IN :Trigger.oldMap.keySet()
+            WHERE Id IN :signatarioIds
             ALL ROWS
         ]) {
-            envelopeExternalIdMap.put(
-                s.Id,
-                s.ClicksignEnvelope__r.ClicksignIDExterno__c
+
+            signatarioExternalIdById.put(
+                signatario.Id,
+                signatario.ClicksignIDExterno__c
+            );
+
+            envelopeExternalIdBySignatarioId.put(
+                signatario.Id,
+                signatario.ClicksignEnvelope__r != null
+                    ? signatario.ClicksignEnvelope__r.ClicksignIDExterno__c
+                    : null
             );
         }
 
         // ======================================
-        // ENQUEUE DELETE
+        // DELETE PASSA PELO RATE LIMITER
         // ======================================
         System.enqueueJob(
-            new ClicksignSignatarioQueueableIntegration(
-                new List<Id>(Trigger.oldMap.keySet()),
+            new ClicksignRateLimitQueueable(
+                signatarioIds,
+                'SIGNATARIO',
                 true,
-                envelopeExternalIdMap
+                signatarioExternalIdById,
+                envelopeExternalIdBySignatarioId
             )
         );
     }
@@ -43,25 +71,34 @@ public without sharing class ClicksignSignatarioTriggerHandler extends TriggerHa
         List<ClicksignSignatario__c> signatarios
     ) {
 
-        Set<Id> signatarioIds = new Set<Id>();
+        Set<Id> signatarioIds =
+            new Set<Id>();
 
-        for (ClicksignSignatario__c signatario : signatarios) {
-            if (signatario.Id != null &&
-                signatario.ClicksignIntegrar__c) {
+        for (
+            ClicksignSignatario__c signatario :
+            signatarios
+        ) {
 
-                signatarioIds.add(signatario.Id);
+            if (
+                signatario.Id != null &&
+                signatario.ClicksignIntegrar__c
+            ) {
+                signatarioIds.add(
+                    signatario.Id
+                );
             }
         }
 
-        if (!signatarioIds.isEmpty()) {
-
-            System.enqueueJob(
-                new ClicksignSignatarioQueueableIntegration(
-                    new List<Id>(signatarioIds),
-                    false,
-                    null
-                )
-            );
+        if (signatarioIds.isEmpty()) {
+            return;
         }
+
+        System.enqueueJob(
+            new ClicksignRateLimitQueueable(
+                new List<Id>(signatarioIds),
+                'SIGNATARIO',
+                false
+            )
+        );
     }
 }

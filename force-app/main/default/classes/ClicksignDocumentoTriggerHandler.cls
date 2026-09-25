@@ -1,34 +1,44 @@
-public without sharing class ClicksignDocumentoTriggerHandler extends TriggerHandler {
+public without sharing class ClicksignDocumentoTriggerHandler
+    extends TriggerHandler {
 
     public override void afterInsert() {
-        System.debug('### ENTROU NO AFTER INSERT');
         enqueueIntegration(Trigger.new);
     }
 
     public override void afterUpdate() {
-        System.debug('### ENTROU NO AFTER UPDATE');
         enqueueIntegration(Trigger.new);
     }
 
-    /* ======================================
-       ENVIA IDS PARA O QUEUEABLE
-       ====================================== */
-    private static void enqueueIntegration(List<ClicksignDocumento__c> documentos) {
+    private static void enqueueIntegration(
+        List<ClicksignDocumento__c> documentos
+    ) {
 
-        Set<Id> documentoIds = new Set<Id>();
+        Set<Id> documentoIds =
+            new Set<Id>();
 
-        for (ClicksignDocumento__c documento : documentos) {
-            if (documento.Id != null && documento.ClicksignIntegrar__c) {
+        for (
+            ClicksignDocumento__c documento :
+            documentos
+        ) {
+
+            if (
+                documento.Id != null &&
+                documento.ClicksignIntegrar__c
+            ) {
                 documentoIds.add(documento.Id);
             }
         }
 
-        if (!documentoIds.isEmpty()) {
-            System.enqueueJob(
-                new ClicksignDocumentoQueueableIntegration(
-                    new List<Id>(documentoIds)
-                )
-            );
+        if (documentoIds.isEmpty()) {
+            return;
         }
+
+        System.enqueueJob(
+            new ClicksignRateLimitQueueable(
+                new List<Id>(documentoIds),
+                'DOCUMENTO',
+                false
+            )
+        );
     }
 }

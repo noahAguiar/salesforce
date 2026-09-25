@@ -1,54 +1,143 @@
 public class ClicksignRateLimiter {
 
-    private static final Integer WINDOW_MS = 10000; // 10 segundos
-    private static final Integer MAX_REQUESTS_PER_WINDOW = 18; // margem de segurança
+    public static final Integer WINDOW_MS = 10000;
+    public static final Integer MAX_REQUESTS_PER_WINDOW = 18;
 
-    public static Integer reserveSlots(Integer requested) {
+    public class ReservationResult {
 
-        if (requested == null || requested <= 0) {
-            return 0;
+        public Integer requested;
+        public Integer granted;
+        public Datetime retryAt;
+
+        public ReservationResult(
+            Integer requested,
+            Integer granted,
+            Datetime retryAt
+        ) {
+            this.requested = requested;
+            this.granted = granted;
+            this.retryAt = retryAt;
         }
 
-        // FOR UPDATE trava a linha até o fim da transação atual,
-        // serializando qualquer transação concorrente que tente
-        // ler/escrever o mesmo registro.
+        public Boolean hasSlots() {
+            return granted != null && granted > 0;
+        }
+
+        public Boolean isFullyGranted() {
+            return granted != null &&
+                   requested != null &&
+                   granted == requested;
+        }
+    }
+
+    public static ReservationResult reserveSlots(
+        Integer requested
+    ) {
+
+        if (
+            requested == null ||
+            requested <= 0
+        ) {
+            return new ReservationResult(
+                0,
+                0,
+                null
+            );
+        }
+
+        if (
+            requested >
+            MAX_REQUESTS_PER_WINDOW
+        ) {
+            throw new IllegalArgumentException(
+                'Não é possível reservar mais de ' +
+                MAX_REQUESTS_PER_WINDOW +
+                ' requests por janela.'
+            );
+        }
+
         ClicksignRateWindow__c window;
 
         try {
+
             window = [
-                SELECT Id, ClicksignWindowStart__c, ClicksignRequestCount__c
+                SELECT
+                    Id,
+                    ClicksignWindowStart__c,
+                    ClicksignRequestCount__c
                 FROM ClicksignRateWindow__c
                 WHERE Name = 'GLOBAL'
                 LIMIT 1
                 FOR UPDATE
             ];
-        } catch (QueryException qe) {
-            // Registro GLOBAL não existe - fail-open: permite o pedido inteiro
-            // para não travar a integração por erro de setup.
-            System.debug(LoggingLevel.ERROR, 'ClicksignRateWindow__c GLOBAL não encontrado: ' + qe.getMessage());
-            return requested;
+
+        } catch (QueryException e) {
+
+            System.debug(
+                LoggingLevel.ERROR,
+                'ClicksignRateWindow__c GLOBAL não encontrado: ' +
+                e.getMessage()
+            );
+
+            return new ReservationResult(
+                requested,
+                0,
+                System.now().addSeconds(11)
+            );
         }
 
-        Long now = DateTime.now().getTime();
+        Long nowMs =
+            System.now().getTime();
 
-        if (window.ClicksignWindowStart__c == null ||
-            (now - window.ClicksignWindowStart__c.longValue()) >= WINDOW_MS) {
+        Long windowStartMs =
+            window.ClicksignWindowStart__c == null
+                ? null
+                : window.ClicksignWindowStart__c.longValue();
 
-            window.ClicksignWindowStart__c = now;
-            window.ClicksignRequestCount__c = 0;
+        if (
+            windowStartMs == null ||
+            nowMs - windowStartMs >= WINDOW_MS
+        ) {
+
+            window.ClicksignWindowStart__c =
+                nowMs;
+
+            window.ClicksignRequestCount__c =
+                0;
+
+            windowStartMs =
+                nowMs;
         }
 
-        Integer currentCount = window.ClicksignRequestCount__c == null
-            ? 0
-            : window.ClicksignRequestCount__c.intValue();
+        Integer currentCount =
+            window.ClicksignRequestCount__c == null
+                ? 0
+                : window.ClicksignRequestCount__c.intValue();
 
-        Integer available = MAX_REQUESTS_PER_WINDOW - currentCount;
-        Integer granted = Math.max(0, Math.min(requested, available));
+        Integer available =
+            MAX_REQUESTS_PER_WINDOW -
+            currentCount;
 
-        window.ClicksignRequestCount__c = currentCount + granted;
+        if (
+            available < requested
+        ) {
+
+            return new ReservationResult(
+                requested,
+                0,
+                System.now().addSeconds(11)
+            );
+        }
+
+        window.ClicksignRequestCount__c =
+            currentCount + requested;
 
         update window;
 
-        return granted;
+        return new ReservationResult(
+            requested,
+            requested,
+            null
+        );
     }
 }
