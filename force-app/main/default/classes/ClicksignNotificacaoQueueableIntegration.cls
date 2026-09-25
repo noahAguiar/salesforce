@@ -1,25 +1,49 @@
-public without sharing class ClicksignNotificacaoQueueableIntegration 
+public without sharing class ClicksignNotificacaoQueueableIntegration
     implements Queueable, Database.AllowsCallouts {
-    
+
     private final List<Id> notificacaoIds;
-    private final Boolean isDelete;
-    private final Map<Id, String> envelopeExternalIdByNotificacaoId;
+
+
+    // ============================================================
+    // CONSTRUTOR
+    // ============================================================
 
     public ClicksignNotificacaoQueueableIntegration(
         List<Id> notificacaoIds
     ) {
         this.notificacaoIds = notificacaoIds;
-        this.isDelete = isDelete;
-        this.envelopeExternalIdByNotificacaoId = envelopeExternalIdByNotificacaoId;
     }
 
-    public void execute(QueueableContext context) {
 
-        // ======================================
-        // INSERT / UPDATE FLOW
-        // ======================================
+    // ============================================================
+    // EXECUTE
+    // ============================================================
+
+    public void execute(
+        QueueableContext context
+    ) {
+
+        if (
+            notificacaoIds == null ||
+            notificacaoIds.isEmpty()
+        ) {
+            return;
+        }
+
+
         List<ClicksignNotificacao__c> notificacoes =
-            ClicksignNotificacaoDAO.getInstance().getByIds(new Set<Id>(notificacaoIds));
+            ClicksignNotificacaoDAO.getInstance()
+                .getByIds(
+                    new Set<Id>(notificacaoIds)
+                );
+
+        if (
+            notificacoes == null ||
+            notificacoes.isEmpty()
+        ) {
+            return;
+        }
+
 
         ClicksignNotificacaoUpdateService.integrateClicksignNotificacoes(notificacoes);
     }

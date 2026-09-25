@@ -1,4 +1,5 @@
-public without sharing class ClicksignNotificacaoTriggerHandler extends TriggerHandler {
+public without sharing class ClicksignNotificacaoTriggerHandler
+    extends TriggerHandler {
 
     public override void afterInsert() {
         enqueueIntegration(Trigger.new);
@@ -14,21 +15,29 @@ public without sharing class ClicksignNotificacaoTriggerHandler extends TriggerH
 
         Set<Id> notificacaoIds = new Set<Id>();
 
-        for (ClicksignNotificacao__c notificacao : notificacoes) {
-            if (notificacao.Id != null &&
-                notificacao.ClicksignIntegrar__c) {
+        for (
+            ClicksignNotificacao__c notificacao :
+            notificacoes
+        ) {
 
+            if (
+                notificacao.Id != null &&
+                notificacao.ClicksignIntegrar__c
+            ) {
                 notificacaoIds.add(notificacao.Id);
             }
         }
 
-        if (!notificacaoIds.isEmpty()) {
-
-            System.enqueueJob(
-                new ClicksignNotificacaoQueueableIntegration(
-                    new List<Id>(notificacaoIds)
-                )
-            );
+        if (notificacaoIds.isEmpty()) {
+            return;
         }
+
+        System.enqueueJob(
+            new ClicksignRateLimitQueueable(
+                new List<Id>(notificacaoIds),
+                'NOTIFICACAO',
+                false
+            )
+        );
     }
 }

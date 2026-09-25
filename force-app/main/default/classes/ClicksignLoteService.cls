@@ -352,7 +352,7 @@ public with sharing class ClicksignLoteService {
     }
 
     // =========================================
-    // 6. INTEGRAR ENVELOPES
+    // 6. INICIAR INTEGRAÇÃO DOS ENVELOPES
     // =========================================
     public static void integrarEnvelopes(Integer quantidade) {
 
@@ -365,13 +365,22 @@ public with sharing class ClicksignLoteService {
             LIMIT :quantidade
         ];
 
-        for (ClicksignEnvelope__c env : envelopes) {
-            env.ClicksignIntegrar__c = true;
+        if (envelopes.isEmpty()) {
+            System.debug('Nenhum envelope disponível para integração.');
+            return;
+        }
+
+        for (ClicksignEnvelope__c envelope : envelopes) {
+            envelope.ClicksignIntegrar__c = true;
         }
 
         update envelopes;
 
-        System.debug('Envelopes ativados: ' + envelopes.size());
+        System.debug(
+            'Integração iniciada para ' +
+            envelopes.size() +
+            ' envelopes.'
+        );
     }
 
 }
