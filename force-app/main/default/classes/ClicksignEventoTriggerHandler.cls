@@ -118,7 +118,7 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
                 /* =============================
                    IGNORADOS
                    ============================= */
-                when 'add_image', 'close', 'auto_close',
+                when 'add_image', 'close',
                      'add_signer', 'remove_signer',
                      'attempts_by_whatsapp_exceeded',
                      'attempts_by_liveness_or_facematch_exceeded' {
@@ -162,7 +162,7 @@ public without sharing class ClicksignEventoTriggerHandler extends TriggerHandle
                 /* =============================
                    DOCUMENTO FINALIZADO
                    ============================= */
-                when 'document_closed' {
+                when 'document_closed','auto_close' {
 
                     if (doc != null) {
                         doc.ClicksignStatus__c = 'closed';
